@@ -1,0 +1,84 @@
+#include "HardwareSerial.h"
+#include "Arduino.h"
+#include "Screen.h"
+
+// man muss beim auslesen das col umdrehen -> 0 .. 7, 1 .. 6, 2.. 5
+// da die Cols von links nach rechts steigen
+// jedoch die Potenzen die Bits von rechts nach links steigen
+bool Screen::getPixelBitMatrix(byte matrix[8], Coords tile)
+{
+  return matrix[tile.row] & (1 << (7-tile.col));
+}
+
+void Screen::setPixelBitMatrix(byte matrix[8], Coords tile, bool set)
+{
+  if (set) matrix[tile.row] |= (1 << (7-tile.col));
+  else matrix[tile.row] &= ~(1 << (7-tile.col));
+}
+
+void Screen::togglePixelBitMatrix(byte matrix[8], Coords tile)
+{
+  matrix[tile.row] ^= (1 << (7-tile.col));
+}
+
+Screen::Screen() 
+{
+  lc.shutdown(0, false);
+  /* Set the brightness to a medium values */
+  lc.setIntensity(0, 8);
+  /* and clear the display */
+  lc.clearDisplay(0);
+}
+
+void Screen::drawScreen(bool (*isSomethingOnTile)(Coords)) 
+{
+  // wenn screen normal
+  // lc.setLed(0, playerChoords.row, playerChoords.col, true);
+  // wenn screen in breadboard steckt (90° im Uhrzeigersinn gedreht)
+  // lc.setLed(0, 7-playerChoords.col, playerChoords.row, true);
+
+  for (int i = 0; i < 8; i++) {
+    for (int j = 0; j < 8; j++) {
+      Coords tile = {i, j};
+
+      bool currentTileSet = isSomethingOnTile(tile) && !getPixelBitMatrix(hidden, tile);
+      bool prevScreenTileSet = getPixelBitMatrix(screen, tile);
+
+      // Blinkente Pixel behandeln
+      Blink* pixel = &blinkingPixel[i][j];
+      if (pixel->blinking)
+      {
+        unsigned long currentMillis = millis();
+        if (currentMillis - pixel->lastBlinked > pixel->interval) 
+        {
+          pixel->lastBlinked = millis();
+          togglePixelBitMatrix(hidden, tile);
+        }
+      }
+
+      // Pixel setzen oder leeren nur wenn gerade Gegenteil ist
+      if (prevScreenTileSet && !currentTileSet) 
+      {
+        lc.setLed(0, 7-j, i, false);
+        setPixelBitMatrix(screen, tile, false);
+      }
+
+      if (!prevScreenTileSet && currentTileSet) 
+      {
+        lc.setLed(0, 7-j, i, true);
+        setPixelBitMatrix(screen, tile, true);
+      }
+    }
+  }
+}
+
+void Screen::startBlinkingPixel(Coords tile, unsigned long interval)
+{
+  blinkingPixel[tile.row][tile.col] = {true, interval, millis()};
+}
+
+void Screen::stopBlinkingPixel(Coords tile)
+{
+  blinkingPixel[tile.row][tile.col].blinking = false;
+  setPixelBitMatrix(hidden, tile, false);
+}
