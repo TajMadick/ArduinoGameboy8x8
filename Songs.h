@@ -100,6 +100,8 @@ struct Song {
   int wholenote;
 };
 
+// songs by https://github.com/robsoncouto/arduino-songs/tree/master
+
 const int song_of_storms_tempo = 108;
 const int song_of_storms[] PROGMEM = {
   
@@ -291,6 +293,16 @@ const int tetris[] PROGMEM = {
   NOTE_B4, 4,  NOTE_B4,8,  NOTE_C5,8,  NOTE_D5,4,  NOTE_E5,4,
   NOTE_C5, 4,  NOTE_A4,4,  NOTE_A4,4, REST, 4,
 
+  NOTE_E5, 4,  NOTE_B4,8,  NOTE_C5,8,  NOTE_D5,4,  NOTE_C5,8,  NOTE_B4,8,
+  NOTE_A4, 4,  NOTE_A4,8,  NOTE_C5,8,  NOTE_E5,4,  NOTE_D5,8,  NOTE_C5,8,
+  NOTE_B4, -4,  NOTE_C5,8,  NOTE_D5,4,  NOTE_E5,4,
+  NOTE_C5, 4,  NOTE_A4,4,  NOTE_A4,4, REST,4,
+
+  REST,8, NOTE_D5, 4,  NOTE_F5,8,  NOTE_A5,4,  NOTE_G5,8,  NOTE_F5,8,
+  NOTE_E5, -4,  NOTE_C5,8,  NOTE_E5,4,  NOTE_D5,8,  NOTE_C5,8,
+  NOTE_B4, 4,  NOTE_B4,8,  NOTE_C5,8,  NOTE_D5,4,  NOTE_E5,4,
+  NOTE_C5, 4,  NOTE_A4,4,  NOTE_A4,4, REST, 4,
+
   NOTE_E5,2, NOTE_C5,2,
   NOTE_D5,2, NOTE_B4,2,
   NOTE_C5,2, NOTE_A4,2,
@@ -300,16 +312,6 @@ const int tetris[] PROGMEM = {
   NOTE_D5,2, NOTE_B4,2,
   NOTE_C5,4, NOTE_E5,4, NOTE_A5,2,
   NOTE_GS5,1,
-
-  NOTE_E5, 4,  NOTE_B4,8,  NOTE_C5,8,  NOTE_D5,4,  NOTE_C5,8,  NOTE_B4,8,
-  NOTE_A4, 4,  NOTE_A4,8,  NOTE_C5,8,  NOTE_E5,4,  NOTE_D5,8,  NOTE_C5,8,
-  NOTE_B4, -4,  NOTE_C5,8,  NOTE_D5,4,  NOTE_E5,4,
-  NOTE_C5, 4,  NOTE_A4,4,  NOTE_A4,4, REST,4,
-
-  REST,8, NOTE_D5, 4,  NOTE_F5,8,  NOTE_A5,4,  NOTE_G5,8,  NOTE_F5,8,
-  REST,8, NOTE_E5, 4,  NOTE_C5,8,  NOTE_E5,4,  NOTE_D5,8,  NOTE_C5,8,
-  REST,8, NOTE_B4, 4,  NOTE_C5,8,  NOTE_D5,4,  NOTE_E5,4,
-  REST,8, NOTE_C5, 4,  NOTE_A4,8,  NOTE_A4,4, REST, 4,
 };
 
 const int the_lion_sleeps_tonight_tempo = 122;
@@ -484,8 +486,6 @@ const int keyboard_cat[] PROGMEM = {
   // Keyboard cat
   // Score available at https://musescore.com/user/142788/scores/147371
 
-  REST,1,
-  REST,1,
   NOTE_C4,4, NOTE_E4,4, NOTE_G4,4, NOTE_E4,4, 
   NOTE_C4,4, NOTE_E4,8, NOTE_G4,-4, NOTE_E4,4,
   NOTE_A3,4, NOTE_C4,4, NOTE_E4,4, NOTE_C4,4,
@@ -495,14 +495,6 @@ const int keyboard_cat[] PROGMEM = {
 
   NOTE_G3,4, NOTE_G3,8, NOTE_G3,-4, NOTE_G3,8, NOTE_G3,4, 
   NOTE_G3,4, NOTE_G3,4, NOTE_G3,8, NOTE_G3,4,
-  NOTE_C4,4, NOTE_E4,4, NOTE_G4,4, NOTE_E4,4, 
-  NOTE_C4,4, NOTE_E4,8, NOTE_G4,-4, NOTE_E4,4,
-  NOTE_A3,4, NOTE_C4,4, NOTE_E4,4, NOTE_C4,4,
-  NOTE_A3,4, NOTE_C4,8, NOTE_E4,-4, NOTE_C4,4,
-  NOTE_G3,4, NOTE_B3,4, NOTE_D4,4, NOTE_B3,4,
-  NOTE_G3,4, NOTE_B3,8, NOTE_D4,-4, NOTE_B3,4,
-
-  NOTE_G3,-1, 
 };
 
 const int merry_christmas_tempo = 140;
@@ -856,8 +848,8 @@ const int imperial_march[] PROGMEM = {
   // Score available at https://musescore.com/user/202909/scores/1141521
   // The tenor saxophone part was used
   
-  NOTE_A4,-4, NOTE_A4,-4, NOTE_A4,16, NOTE_A4,16, NOTE_A4,16, NOTE_A4,16, NOTE_F4,8, REST,8,
-  NOTE_A4,-4, NOTE_A4,-4, NOTE_A4,16, NOTE_A4,16, NOTE_A4,16, NOTE_A4,16, NOTE_F4,8, REST,8,
+  // NOTE_A4,-4, NOTE_A4,-4, NOTE_A4,16, NOTE_A4,16, NOTE_A4,16, NOTE_A4,16, NOTE_F4,8, REST,8,
+  // NOTE_A4,-4, NOTE_A4,-4, NOTE_A4,16, NOTE_A4,16, NOTE_A4,16, NOTE_A4,16, NOTE_F4,8, REST,8,
   NOTE_A4,4, NOTE_A4,4, NOTE_A4,4, NOTE_F4,-8, NOTE_C5,16,
 
   NOTE_A4,4, NOTE_F4,-8, NOTE_C5,16, NOTE_A4,2,//4
@@ -1050,27 +1042,71 @@ const int doom[] PROGMEM = {
 
 const int cantina_band_tempo = 140;
 const int cantina_band[] PROGMEM = {
+  // Cantina Band – neu rhythmisiert
 
-  // Cantina BAnd - Star wars 
-  // Score available at https://musescore.com/user/6795541/scores/1606876
-  NOTE_B4,-4, NOTE_E5,-4, NOTE_B4,-4, NOTE_E5,-4, 
-  NOTE_B4,8,  NOTE_E5,-4, NOTE_B4,8, REST,8,  NOTE_AS4,8, NOTE_B4,8, 
-  NOTE_B4,8,  NOTE_AS4,8, NOTE_B4,8, NOTE_A4,8, REST,8, NOTE_GS4,8, NOTE_A4,8, NOTE_G4,8,
-  NOTE_G4,4,  NOTE_E4,-2, 
-  NOTE_B4,-4, NOTE_E5,-4, NOTE_B4,-4, NOTE_E5,-4, 
-  NOTE_B4,8,  NOTE_E5,-4, NOTE_B4,8, REST,8,  NOTE_AS4,8, NOTE_B4,8,
+  NOTE_B4,8,  NOTE_E5,8,
+  NOTE_B4,8,  NOTE_E5,8,
 
-  NOTE_A4,-4, NOTE_A4,-4, NOTE_GS4,8, NOTE_A4,-4,
-  NOTE_D5,8,  NOTE_C5,-4, NOTE_B4,-4, NOTE_A4,-4,
-  NOTE_B4,-4, NOTE_E5,-4, NOTE_B4,-4, NOTE_E5,-4, 
-  NOTE_B4,8,  NOTE_E5,-4, NOTE_B4,8, REST,8,  NOTE_AS4,8, NOTE_B4,8,
-  NOTE_D5,4, NOTE_D5,-4, NOTE_B4,8, NOTE_A4,-4,
-  NOTE_G4,-4, NOTE_E4,-2,
-  NOTE_E4, 2, NOTE_G4,2,
-  NOTE_B4, 2, NOTE_D5,2,
+  NOTE_B4,8,  NOTE_E5,8,
+  NOTE_B4,16, REST,16,
+  NOTE_AS4,16, NOTE_B4,16,
 
-  NOTE_F5, -4, NOTE_E5,-4, NOTE_AS4,8, NOTE_AS4,8, NOTE_B4,4, NOTE_G4,4, 
-  
+  NOTE_B4,8,  NOTE_AS4,16,
+  NOTE_B4,16, NOTE_A4,8,
+  REST,16,
+  NOTE_GS4,16, NOTE_A4,16, NOTE_G4,16,
+
+  NOTE_G4,4,
+  NOTE_E4,2,
+
+
+  NOTE_B4,8,  NOTE_E5,8,
+  NOTE_B4,8,  NOTE_E5,8,
+
+  NOTE_B4,8,  NOTE_E5,8,
+  NOTE_B4,16, REST,16,
+  NOTE_AS4,16, NOTE_B4,16,
+
+  NOTE_A4,8,
+  NOTE_A4,8,
+  NOTE_GS4,16,
+  NOTE_A4,-8,
+
+  NOTE_D5,16,
+  NOTE_C5,8,
+  NOTE_B4,8,
+  NOTE_A4,8,
+
+
+  NOTE_B4,8,  NOTE_E5,8,
+  NOTE_B4,8,  NOTE_E5,8,
+
+  NOTE_B4,8,  NOTE_E5,8,
+  NOTE_B4,16, REST,16,
+  NOTE_AS4,16, NOTE_B4,16,
+
+  NOTE_D5,8,
+  NOTE_D5,8,
+  NOTE_B4,16,
+  NOTE_A4,-8,
+
+  NOTE_G4,8,
+  NOTE_E4,2,
+
+  NOTE_E4,4,
+  NOTE_G4,4,
+
+  NOTE_B4,4,
+  NOTE_D5,4,
+
+  NOTE_F5,8,
+  NOTE_E5,8,
+
+  NOTE_AS4,16,
+  NOTE_AS4,16,
+
+  NOTE_B4,8,
+  NOTE_G4,4,
 };
 
 const int cannon_in_d_tempo = 100;

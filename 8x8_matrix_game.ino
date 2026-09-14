@@ -12,6 +12,7 @@ Coords appleTile = { 3, 6 };
 bool gameOver = false;
 
 DIRECTION currentDir = RIGHT;
+DIRECTION nextDir = NONE;
 Screen screen;
 Joystick joystick;
 Music music;
@@ -21,16 +22,23 @@ void setup() {
   randomSeed(analogRead(EMPTY_ANALOG));
   Serial.begin(9600);
 
+  music.PlaySongTaskInit(12, 11);
   spawnNewApple(appleTile);
 }
 
-void Move(DIRECTION dir) {
-  Coords newHeadTile = calcNewTile(snakePieces[0], dir);
+void Move() {
+  if (nextDir != NONE) {
+    currentDir = nextDir;
+    nextDir = NONE;
+  }
+
+  Coords newHeadTile = calcNewTile(snakePieces[0], currentDir);
   Coords lastSnakePiece = snakePieces[snakeLength - 1];
 
   if (newHeadTile.col < 0 || newHeadTile.col > 7 || newHeadTile.row < 0 || newHeadTile.row > 7) {
     //buzzer.playSound(100, 250);
     gameOver = true;
+    return;
   }
 
   // -1 da das letzte Snake Piece wegmoved
@@ -38,6 +46,7 @@ void Move(DIRECTION dir) {
     if (newHeadTile.row == snakePieces[i].row && newHeadTile.col == snakePieces[i].col) {
       //buzzer.playSound(100, 250);
       gameOver = true;
+      return;
     }
   }
 
@@ -118,7 +127,7 @@ void changeDir() {
   DIRECTION dir = joystick.getDir();
 
   if (dir == 4) return;
-  if (currentDir == dir) return;
+  if (currentDir == dir || nextDir == dir ) return;
   if ((currentDir == RIGHT && dir == LEFT) || 
       (currentDir == LEFT && dir == RIGHT) || 
       (currentDir == UP && dir == DOWN) || 
@@ -132,22 +141,35 @@ void changeDir() {
     case 4: break;
   }
 
-  currentDir = dir;
+  nextDir = dir;
 }
 
+unsigned long moveIntervalMillis = millis();
+unsigned long songTimeoutMillis = millis();
+unsigned long tillBuzzerOffMillis = millis();
+
 void loop() {
-  music.PlaySong(16, 11);
-  Move(currentDir);
-
-  if (gameOver) {
-    while(true);
+  if (tillBuzzerOffMillis <= millis())
+  {
+    music.BuzzerNoTone();
   }
+  if (songTimeoutMillis <= millis())
+  {
+    // Song gibt zurück wie viele Millis bis nächste Note
+    // Addiert mit Aktuellen Millis ist das die Zeit ab der der Task wieder aktiviert werden soll
+    unsigned long tillNextTone = music.PlaySongTaskContinue();
+    tillBuzzerOffMillis = tillNextTone * 0.9 + songTimeoutMillis;
+    songTimeoutMillis = tillNextTone + songTimeoutMillis;
+  }
+  
+  screen.drawScreen(isSomethingOnTile);
 
-  unsigned long startMillis = millis();
-  unsigned long currentMillis = millis();
-  while (currentMillis - startMillis < 400) {
+  if (!gameOver) {
+    if (millis() - moveIntervalMillis >= 400) {
+      Move();
+      moveIntervalMillis += 400;
+    }
+
     changeDir();
-    screen.drawScreen(isSomethingOnTile);
-    currentMillis = millis();
   }
 }
