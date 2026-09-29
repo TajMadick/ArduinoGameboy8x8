@@ -1,0 +1,158 @@
+#include "Snake.h"
+
+Snake::Snake(TaskInterface& ctx, byte id)
+{
+  this->id = id;
+  randomSeed(analogRead(5));
+  spawnNewApple(appleTile);
+
+  const int speed = 400;
+
+  ctx.addChild({0, renderScreen});
+  ctx.addChild({0, changeDir});
+  ctx.addChild({moveTask, moveTask});
+}
+
+int Snake::moveTask(TaskInterface& ctx) 
+{
+  move();
+  return 400;
+}
+
+int Snake::move() 
+{
+  if (nextDir != NONE) {
+    currentDir = nextDir;
+    nextDir = NONE;
+  }
+
+  Coords newHeadTile = calcNewTile(snakePieces[0], currentDir);
+  Coords lastSnakePiece = snakePieces[snakeLength - 1];
+
+  if (newHeadTile.col < 0 || newHeadTile.col > 7 || newHeadTile.row < 0 || newHeadTile.row > 7) {
+    //buzzer.playSound(100, 250);
+    gameOver = true;
+    return;
+  }
+
+  // -1 da das letzte Snake Piece wegmoved
+  for (int i = 0; i < snakeLength-1; i++) {
+    if (newHeadTile.row == snakePieces[i].row && newHeadTile.col == snakePieces[i].col) {
+      //buzzer.playSound(100, 250);
+      gameOver = true;
+      return;
+    }
+  }
+
+  for (int i = snakeLength; i > 0; i--) {
+    snakePieces[i] = snakePieces[i - 1];
+  }
+
+  snakePieces[0] = newHeadTile;
+
+  // hat Apfel gegessen
+  if (newHeadTile.row == appleTile.row && newHeadTile.col == appleTile.col) {
+    snakePieces[snakeLength] = lastSnakePiece;
+    snakeLength++;
+    screen.stopBlinkingPixel(appleTile);
+    spawnNewAppleOnRandomTile();
+  }
+}
+
+bool Snake::isSnakePieceOnTile(Coords tile) 
+{
+  for (int i = 0; i < snakeLength; i++) {
+    if (tile.row == snakePieces[i].row && tile.col == snakePieces[i].col) return true;
+  }
+
+  return false;
+}
+
+bool Snake::isAppleOnTile(Coords tile) 
+{
+  if (tile.row == appleTile.row && tile.col == appleTile.col) return true;
+
+  return false;
+}
+
+bool Snake::isSomethingOnTile(Coords tile) 
+{
+  if (isAppleOnTile(tile) || isSnakePieceOnTile(tile)) return true;
+  return false;
+} 
+
+void Snake::spawnNewApple(Coords tile) 
+{
+  screen.startBlinkingPixel(tile, 200);
+  appleTile = tile;
+}
+
+void Snake::spawnNewAppleOnRandomTile() 
+{
+  // 0...max-1
+  long randomNumber = random(64 - snakeLength);
+  for (int i = 0; i < 8; i++) {
+    for (int j = 0; j < 8; j++) {
+      if (!isSnakePieceOnTile({ i, j })) {
+        if (randomNumber == 0) {
+          spawnNewApple({i,j});
+          return;
+        }
+        randomNumber--;
+      }
+    }
+  }
+}
+
+Coords Snake::calcNewTile(Coords oldTile, DIRECTION dir) 
+{
+  Coords newTile = oldTile;
+  switch (dir) {
+    case 0: newTile.row--; break;
+    case 1: newTile.col--; break;
+    case 2: newTile.col++; break;
+    case 3: newTile.row++; break;
+    case 4: break;
+  }
+
+  return newTile;
+}
+
+int Snake::changeDirTask(TaskInterface& ctx) 
+{
+  changeDir();
+  return 0;
+}
+
+void Snake::changeDir() 
+{
+  DIRECTION dir = joystick.getDir();
+
+  if (dir == 4) return;
+  if (currentDir == dir || nextDir == dir ) return;
+  if ((currentDir == RIGHT && dir == LEFT) || 
+      (currentDir == LEFT && dir == RIGHT) || 
+      (currentDir == UP && dir == DOWN) || 
+      (currentDir == DOWN && dir == UP)) return;
+
+  switch (dir) {
+    case 0: Serial.println("UP"); break;
+    case 1: Serial.println("LEFT"); break;
+    case 2: Serial.println("RIGHT"); break;
+    case 3: Serial.println("DOWN"); break;
+    case 4: break;
+  }
+
+  nextDir = dir;
+}
+
+int Snake::renderScreenTask(TaskInterface& ctx)
+{
+  renderScreen();
+  return 0;
+}
+
+void Snake::renderScreen()
+{
+  Screen.drawScreen(isSomethingOnTile);
+}

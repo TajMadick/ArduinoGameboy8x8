@@ -5,21 +5,25 @@
 
 class Music
 {
-  public:
-    int songCount = songCount;
+  private:
+    int buzzerPin;
 
     struct SongTask {
       Song song;
       int currentNote;
-      int buzzerPin;
     };
 
     SongTask currentSongTask;
-    bool musicActive;
 
-    Music();
-    void PlaySong(int songIndex, int buzzerPin);
-    unsigned long PlaySongTaskContinue();
-    void PlaySongTaskInit(int songIndex, int buzzerPin);
+  public:
+    int songCount = songCount;
+    bool active;
+
+
+
+    Music(int pin);
+    int PlaySongTaskContinue();
+    void PlaySongTaskInit(int songIndex);
+    void PlaySongTaskStop();
     void BuzzerNoTone();
 };

@@ -1,175 +1,81 @@
-#define EMPTY_ANALOG 5
-
-#include "Screen.h"
-#include "Joystick.h"
-#include "Buzzer.h"
-#include "Types.h"
 #include "Music.h"
+#include "Task.h"
+#include "Snake.h"
+#include "Types.h"
 
-Coords snakePieces[64] = { { 3, 3 }, { 3, 2 }, { 3, 1 } };
-int snakeLength = 3;
-Coords appleTile = { 3, 6 };
-bool gameOver = false;
+#define MAX_TASKS 5
 
-DIRECTION currentDir = RIGHT;
-DIRECTION nextDir = NONE;
-Screen screen;
-Joystick joystick;
-Music music;
-//Buzzer buzzer;
+union Program
+{
+  Snake snake;
+};
+
+Task tasks[MAX_TASKS];
+Program currentProgram;
 
 void setup() {
-  randomSeed(analogRead(EMPTY_ANALOG));
-  Serial.begin(9600);
+  Music music(11);
+  addTask(-1, {0, music.PlaySongTaskContinue, false});
+  PlaySongTaskInit(0);
 
-  music.PlaySongTaskInit(12, 11);
-  spawnNewApple(appleTile);
+  byte id = uniqueId();
+  TaskInterface ctx(id, addTask);
+  new (&currentProgram.snake) Snake(ctx, id);
 }
 
-void Move() {
-  if (nextDir != NONE) {
-    currentDir = nextDir;
-    nextDir = NONE;
+
+byte uniqueId()
+{
+  bool unique;
+  for (int i = 0; i < sizeof(byte); i++)
+  {
+    unique = true;
+    for (int j = 0; j < MAX_TASKS; j++)
+    {
+      if (tasks[j].id == i)
+      {
+        unique = false;
+        break;
+      } 
+    }
+    if (unique) return i;
   }
+  return -1;
+}
 
-  Coords newHeadTile = calcNewTile(snakePieces[0], currentDir);
-  Coords lastSnakePiece = snakePieces[snakeLength - 1];
-
-  if (newHeadTile.col < 0 || newHeadTile.col > 7 || newHeadTile.row < 0 || newHeadTile.row > 7) {
-    //buzzer.playSound(100, 250);
-    gameOver = true;
-    return;
-  }
-
-  // -1 da das letzte Snake Piece wegmoved
-  for (int i = 0; i < snakeLength-1; i++) {
-    if (newHeadTile.row == snakePieces[i].row && newHeadTile.col == snakePieces[i].col) {
-      //buzzer.playSound(100, 250);
-      gameOver = true;
-      return;
+void addTask(byte parentId, NewTaskParameters params)
+{
+  Task* newTask = nullptr;
+  for (int i = 0; i < MAX_TASKS; i++)
+  {
+    if (!tasks[i].isActive)
+    {
+      tasks[i].initializeTask(uniqueId(), params);
+      newTask = &tasks[i];
+      break;
     }
   }
 
-  for (int i = snakeLength; i > 0; i--) {
-    snakePieces[i] = snakePieces[i - 1];
-  }
-
-  snakePieces[0] = newHeadTile;
-
-  // hat Apfel gegessen
-  if (newHeadTile.row == appleTile.row && newHeadTile.col == appleTile.col) {
-    snakePieces[snakeLength] = lastSnakePiece;
-    snakeLength++;
-    screen.stopBlinkingPixel(appleTile);
-    spawnNewAppleOnRandomTile();
-  }
-}
-
-bool isSnakePieceOnTile(Coords tile) 
-{
-  for (int i = 0; i < snakeLength; i++) {
-    if (tile.row == snakePieces[i].row && tile.col == snakePieces[i].col) return true;
-  }
-
-  return false;
-}
-
-bool isAppleOnTile(Coords tile) 
-{
-  if (tile.row == appleTile.row && tile.col == appleTile.col) return true;
-
-  return false;
-}
-
-bool isSomethingOnTile(Coords tile) 
-{
-  if (isAppleOnTile(tile) || isSnakePieceOnTile(tile)) return true;
-  return false;
-} 
-
-void spawnNewApple(Coords tile) 
-{
-  screen.startBlinkingPixel(tile, 200);
-  appleTile = tile;
-}
-
-void spawnNewAppleOnRandomTile() 
-{
-  // 0...max-1
-  long randomNumber = random(64 - snakeLength);
-  for (int i = 0; i < 8; i++) {
-    for (int j = 0; j < 8; j++) {
-      if (!isSnakePieceOnTile({ i, j })) {
-        if (randomNumber == 0) {
-          spawnNewApple({i,j});
-          return;
-        }
-        randomNumber--;
-      }
+  for (int i = 0; i < MAX_TASKS; i++)
+  {
+    if (tasks[i].id == parentId)
+    {
+      tasks[i].addChild(newTask);
     }
   }
 }
-
-Coords calcNewTile(Coords oldTile, DIRECTION dir) {
-  Coords newTile = oldTile;
-  switch (dir) {
-    case 0: newTile.row--; break;
-    case 1: newTile.col--; break;
-    case 2: newTile.col++; break;
-    case 3: newTile.row++; break;
-    case 4: break;
-  }
-
-  return newTile;
-}
-
-void changeDir() {
-  DIRECTION dir = joystick.getDir();
-
-  if (dir == 4) return;
-  if (currentDir == dir || nextDir == dir ) return;
-  if ((currentDir == RIGHT && dir == LEFT) || 
-      (currentDir == LEFT && dir == RIGHT) || 
-      (currentDir == UP && dir == DOWN) || 
-      (currentDir == DOWN && dir == UP)) return;
-
-  switch (dir) {
-    case 0: Serial.println("UP"); break;
-    case 1: Serial.println("LEFT"); break;
-    case 2: Serial.println("RIGHT"); break;
-    case 3: Serial.println("DOWN"); break;
-    case 4: break;
-  }
-
-  nextDir = dir;
-}
-
-unsigned long moveIntervalMillis = millis();
-unsigned long songTimeoutMillis = millis();
-unsigned long tillBuzzerOffMillis = millis();
 
 void loop() {
-  if (tillBuzzerOffMillis <= millis())
+  for (int i = 0; i < MAX_TASKS; i++)
   {
-    music.BuzzerNoTone();
-  }
-  if (songTimeoutMillis <= millis())
-  {
-    // Song gibt zurück wie viele Millis bis nächste Note
-    // Addiert mit Aktuellen Millis ist das die Zeit ab der der Task wieder aktiviert werden soll
-    unsigned long tillNextTone = music.PlaySongTaskContinue();
-    tillBuzzerOffMillis = tillNextTone * 0.9 + songTimeoutMillis;
-    songTimeoutMillis = tillNextTone + songTimeoutMillis;
-  }
-  
-  screen.drawScreen(isSomethingOnTile);
-
-  if (!gameOver) {
-    if (millis() - moveIntervalMillis >= 400) {
-      Move();
-      moveIntervalMillis += 400;
+    if (millis() <= tasks[i].nextTaskTime)
+    {
+      TaskInterface ctx(tasks[i].id, addTask);
+      if (int newInterval = tasks[i].callback(ctx); newInterval != -1)
+      {
+        tasks[i].interval = newInterval;
+      }
+      tasks[i].nextTaskTime = tasks[i].nextTaskTime + tasks[i].interval;
     }
-
-    changeDir();
   }
 }

@@ -2,36 +2,42 @@
 #include "HardwareSerial.h"
 #include "Music.h"
 
-Music::Music()
+Music::Music(int pin)
 {
-  
+  buzzerPin = pin;
 }
 
-void Music::PlaySongTaskInit(int songIndex, int buzzerPin)
+void Music::PlaySongTaskInit(int songIndex)
 {
-  musicActive = true;
+  active = true;
   currentSongTask =  {
     songs[songIndex],
     0,
-    buzzerPin
   };
+}
+
+void Music::PlaySongTaskStop()
+{
+  active = false;
 }
 
 void Music::BuzzerNoTone()
 {
-  noTone(currentSongTask.buzzerPin);
-  pinMode(currentSongTask.buzzerPin, INPUT);
+  noTone(buzzerPin);
+  pinMode(buzzerPin, INPUT);
 }
 
-unsigned long Music::PlaySongTaskContinue()
+int Music::PlaySongTaskContinue()
 {
+  // Sicherheitsnetz
+  if (!active) return 0;
+
   int divider = 0;
   int noteDuration = 0;
 
   Song song = currentSongTask.song;
-  int pin = currentSongTask.buzzerPin;
 
-  pinMode(pin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT);
 
   divider = pgm_read_word_near(song.melody+currentSongTask.currentNote + 1);
   if (divider > 0) {
@@ -44,13 +50,13 @@ unsigned long Music::PlaySongTaskContinue()
   }
 
   if (pgm_read_word_near(song.melody+currentSongTask.currentNote) == 0) {
-    noTone(pin);
-    pinMode(pin, INPUT);
+    noTone(buzzerPin);
+    pinMode(buzzerPin, INPUT);
   }
   else { 
-    pinMode(pin, OUTPUT);
+    pinMode(buzzerPin, OUTPUT);
     // we only play the note for 90% of the duration, leaving 10% as a pause
-    tone(pin, pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9);
+    tone(buzzerPin, pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9);
   }
 
   // ich bin so dumm hab das += 2 vergessen jetzt hab ich bugs gesucht wo keine waren so lange
