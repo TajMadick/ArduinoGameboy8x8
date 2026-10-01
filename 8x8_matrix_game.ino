@@ -1,25 +1,25 @@
-#include "Music.h"
+#include "MusicPlayer.h"
 #include "Task.h"
 #include "Snake.h"
 #include "Types.h"
+#include "Program.h"
+
+#include <new>
 
 #define MAX_TASKS 5
-
-union Program
-{
-  Snake snake;
-};
 
 Task tasks[MAX_TASKS];
 Program currentProgram;
 
 void setup() {
-  Music music(11);
-  addTask(-1, {0, music.PlaySongTaskContinue, false});
-  PlaySongTaskInit(0);
+  Serial.begin(9600);
+
+  MusicPlayer music(11);
+  addTask(-1, {0, music.PlaySongContinueWrapper, &music});
+  music.PlaySongInit(2);
 
   byte id = uniqueId();
-  TaskInterface ctx(id, addTask);
+  TaskInterface ctx(id, addTask, deleteTask);
   new (&currentProgram.snake) Snake(ctx, id);
 }
 
@@ -27,12 +27,12 @@ void setup() {
 byte uniqueId()
 {
   bool unique;
-  for (int i = 0; i < sizeof(byte); i++)
+  for (size_t i = 0; i < 256; i++)
   {
     unique = true;
     for (int j = 0; j < MAX_TASKS; j++)
     {
-      if (tasks[j].id == i)
+      if (tasks[j].isActive && tasks[j].id == i)
       {
         unique = false;
         break;
@@ -65,13 +65,23 @@ void addTask(byte parentId, NewTaskParameters params)
   }
 }
 
+void deleteTask(byte id)
+{
+  (void)id;
+  //funktioniert daweil noch nicht
+}
+
 void loop() {
   for (int i = 0; i < MAX_TASKS; i++)
   {
-    if (millis() <= tasks[i].nextTaskTime)
+    if (tasks[i].isActive && millis() >= tasks[i].nextTaskTime)
     {
-      TaskInterface ctx(tasks[i].id, addTask);
-      if (int newInterval = tasks[i].callback(ctx); newInterval != -1)
+      //Serial.println(i, HEX);
+      TaskInterface ctx(tasks[i].id, addTask, deleteTask);
+
+      int newInterval = tasks[i].callback(ctx, tasks[i].object); 
+
+      if (newInterval != -1)
       {
         tasks[i].interval = newInterval;
       }

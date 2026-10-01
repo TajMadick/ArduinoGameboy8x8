@@ -24,7 +24,7 @@ class Screen
 
   public:
     Screen();
-    void drawScreen(bool (*isSomethingOnTile)(Coords));
+    void drawScreen(bool (*isSomethingOnTileWrapper)(Coords, void*), void* object);
     void blinkPixel(unsigned long &lastBlinked, Coords tile, unsigned long interval);
     void startBlinkingPixel(Coords tile, unsigned long interval);
     void stopBlinkingPixel(Coords tile);

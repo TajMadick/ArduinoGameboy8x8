@@ -9,22 +9,25 @@
 class Task {
 public:
   Task() = default;
-  Task(unsigned long interval, int (*callback)(TaskInterface ctx));
+  Task(byte id, NewTaskParameters params);
   ~Task();
 
   void addChild(Task* child);
   void clearChildren();
 
   void deactiveTask();
-  void initializeTask(unsigned long interval, int (*callback)(TaskInterface ctx));
+  void initializeTask(byte id, NewTaskParameters params);
 
   unsigned long nextTaskTime = 0;
   int interval = 0;
-  // gibt nächstes intervall zurück
-  int (*callback)(TaskInterface ctx) = nullptr;
-  bool isActive = false;
   byte id = 0;
-  bool oneTimeTask = false;
+
+  // gibt nächstes intervall zurück
+  int (*callback)(TaskInterface& ctx, void* object) = nullptr;
+  void* object;
+
+  bool isActive = false;
+  bool oneTime = false;
 
 protected:
   Task* children[MAX_CHILDREN_TASKS];

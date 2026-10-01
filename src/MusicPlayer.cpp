@@ -1,13 +1,13 @@
 #include "Arduino.h"
 #include "HardwareSerial.h"
-#include "Music.h"
+#include "MusicPlayer.h"
 
-Music::Music(int pin)
+MusicPlayer::MusicPlayer(int pin)
 {
   buzzerPin = pin;
 }
 
-void Music::PlaySongTaskInit(int songIndex)
+void MusicPlayer::PlaySongInit(int songIndex)
 {
   active = true;
   currentSongTask =  {
@@ -16,18 +16,35 @@ void Music::PlaySongTaskInit(int songIndex)
   };
 }
 
-void Music::PlaySongTaskStop()
+void MusicPlayer::PlaySongStop()
 {
   active = false;
 }
 
-void Music::BuzzerNoTone()
+int MusicPlayer::BuzzerNoToneWrapper(TaskInterface& ctx, void* object)
+{
+  // currently unused - silencing compiler
+  (void)ctx;
+
+  static_cast<MusicPlayer*>(object)->BuzzerNoTone();
+  return -1;
+}
+
+void MusicPlayer::BuzzerNoTone()
 {
   noTone(buzzerPin);
   pinMode(buzzerPin, INPUT);
 }
 
-int Music::PlaySongTaskContinue()
+int MusicPlayer::PlaySongContinueWrapper(TaskInterface& ctx, void* object)
+{
+  int pause = static_cast<MusicPlayer*>(object)->PlaySongContinue();
+  ctx.addChild({(int)(pause*0.9), BuzzerNoToneWrapper, object, true});
+  return pause;
+}
+
+
+int MusicPlayer::PlaySongContinue()
 {
   // Sicherheitsnetz
   if (!active) return 0;

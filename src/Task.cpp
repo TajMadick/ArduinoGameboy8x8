@@ -1,8 +1,8 @@
 #include "Task.h"
 
-Task::Task(unsigned long interval, int (*callback)(TaskInterface ctx))
+Task::Task(byte id, NewTaskParameters params)
 {
-  initializeTask(interval, callback);
+  initializeTask(id, params);
 }
 
 Task::~Task()
@@ -16,10 +16,13 @@ void Task::deactiveTask()
   clearChildren();
 }
 
-void Task::initializeTask(unsigned long interval, int (*callback)(TaskInterface ctx))
+void Task::initializeTask(byte id, NewTaskParameters params)
 {
-  this->interval = interval;
-  this->callback = callback;
+  this->id = id;
+  this->interval = params.interval;
+  this->callback = params.callback;
+  this->object = params.object;
+  this->oneTime = params.oneTime;
   isActive = true;
 }
 

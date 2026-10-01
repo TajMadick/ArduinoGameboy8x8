@@ -17,22 +17,25 @@ class Snake: public Task
     bool gameOver = false;
     DIRECTION currentDir = RIGHT;
     DIRECTION nextDir = NONE;
+    const int speed = 400;
 
     Joystick joystick;
     Screen screen;
     
     void move();
-    int moveTask(TaskInterface& ctx);
+    static int moveWrapper(TaskInterface& ctx, void* object);
 
     void renderScreen();
-    int renderScreenTask(TaskInterface& ctx);
+    static int renderScreenWrapper(TaskInterface& ctx, void* object);
 
     void changeDir(); 
-    int changeDirTask(TaskInterface& ctx);
+    static int changeDirWrapper(TaskInterface& ctx, void* object);
+
+    bool isSomethingOnTile(Coords tile);
+    static bool isSomethingOnTileWrapper(Coords tile, void* object);
 
     bool isSnakePieceOnTile(Coords tile);
     bool isAppleOnTile(Coords tile);
-    bool isSomethingOnTile(Coords tile);
     void spawnNewApple(Coords tile);
     void spawnNewAppleOnRandomTile();
     Coords calcNewTile(Coords oldTile, DIRECTION dir);

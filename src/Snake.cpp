@@ -6,20 +6,18 @@ Snake::Snake(TaskInterface& ctx, byte id)
   randomSeed(analogRead(5));
   spawnNewApple(appleTile);
 
-  const int speed = 400;
-
-  ctx.addChild({0, renderScreen});
-  ctx.addChild({0, changeDir});
-  ctx.addChild({moveTask, moveTask});
+  ctx.addChild({0, renderScreenWrapper, this});
+  ctx.addChild({0, changeDirWrapper, this});
+  ctx.addChild({speed, moveWrapper, this});
 }
 
-int Snake::moveTask(TaskInterface& ctx) 
+int Snake::moveWrapper(TaskInterface& ctx, void* object) 
 {
-  move();
-  return 400;
+  static_cast<Snake*>(object)->move();
+  return -1;
 }
 
-int Snake::move() 
+void Snake::move() 
 {
   if (nextDir != NONE) {
     currentDir = nextDir;
@@ -75,6 +73,11 @@ bool Snake::isAppleOnTile(Coords tile)
   return false;
 }
 
+bool Snake::isSomethingOnTileWrapper(Coords tile, void* object)
+{
+  return static_cast<Snake*>(object)->isSomethingOnTile(tile);
+}
+
 bool Snake::isSomethingOnTile(Coords tile) 
 {
   if (isAppleOnTile(tile) || isSnakePieceOnTile(tile)) return true;
@@ -118,10 +121,10 @@ Coords Snake::calcNewTile(Coords oldTile, DIRECTION dir)
   return newTile;
 }
 
-int Snake::changeDirTask(TaskInterface& ctx) 
+int Snake::changeDirWrapper(TaskInterface& ctx, void* object) 
 {
-  changeDir();
-  return 0;
+  static_cast<Snake*>(object)->changeDir();
+  return -1;
 }
 
 void Snake::changeDir() 
@@ -146,13 +149,13 @@ void Snake::changeDir()
   nextDir = dir;
 }
 
-int Snake::renderScreenTask(TaskInterface& ctx)
+int Snake::renderScreenWrapper(TaskInterface& ctx, void* object)
 {
-  renderScreen();
-  return 0;
+  static_cast<Snake*>(object)->renderScreen();
+  return -1;
 }
 
 void Snake::renderScreen()
 {
-  Screen.drawScreen(isSomethingOnTile);
+  screen.drawScreen(isSomethingOnTileWrapper, this);
 }

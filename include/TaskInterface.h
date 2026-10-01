@@ -19,7 +19,7 @@ private:
 public:
   TaskInterface(
     byte id, 
-    void addChild(
+    void (*addChild)(
       byte parentId, 
       NewTaskParameters params
     ),

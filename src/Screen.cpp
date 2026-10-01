@@ -30,7 +30,7 @@ Screen::Screen()
   lc.clearDisplay(0);
 }
 
-void Screen::drawScreen(bool (*isSomethingOnTile)(Coords)) 
+void Screen::drawScreen(bool (*isSomethingOnTileWrapper)(Coords, void*), void* object) 
 {
   // wenn screen normal
   // lc.setLed(0, playerChoords.row, playerChoords.col, true);
@@ -41,7 +41,7 @@ void Screen::drawScreen(bool (*isSomethingOnTile)(Coords))
     for (int j = 0; j < 8; j++) {
       Coords tile = {i, j};
 
-      bool currentTileSet = isSomethingOnTile(tile) && !getPixelBitMatrix(hidden, tile);
+      bool currentTileSet = isSomethingOnTileWrapper(tile, object) && !getPixelBitMatrix(hidden, tile);
       bool prevScreenTileSet = getPixelBitMatrix(screen, tile);
 
       // Blinkente Pixel behandeln

@@ -1,3 +1,4 @@
+/*
 #define EMPTY_ANALOG 5
 
 #include "Screen.h"
@@ -27,7 +28,7 @@ void setup() {
   spawnNewApple(appleTile);
 }
 
-/*
+
 void move() {
   if (nextDir != NONE) {
     currentDir = nextDir;
@@ -146,8 +147,6 @@ void changeDir() {
   nextDir = dir;
 }
 
-*/
-
 unsigned long moveIntervalMillis = millis();
 unsigned long songTimeoutMillis = millis();
 unsigned long tillBuzzerOffMillis = millis();
@@ -182,3 +181,5 @@ void loop() {
     changeDir();
   }
 }
+
+*/
