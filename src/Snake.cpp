@@ -7,6 +7,7 @@ Snake::Snake(TaskInterface& ctx, byte id)
   spawnNewApple(appleTile);
 
   ctx.addChild({0, renderScreenWrapper, this});
+  ctx.addChild({400, blinkPixelWrapper, this});
   ctx.addChild({0, changeDirWrapper, this});
   ctx.addChild({speed, moveWrapper, this});
 }
@@ -86,7 +87,7 @@ bool Snake::isSomethingOnTile(Coords tile)
 
 void Snake::spawnNewApple(Coords tile) 
 {
-  screen.startBlinkingPixel(tile, 200);
+  screen.startBlinkingPixel(tile);
   appleTile = tile;
 }
 
@@ -158,4 +159,15 @@ int Snake::renderScreenWrapper(TaskInterface& ctx, void* object)
 void Snake::renderScreen()
 {
   screen.drawScreen(isSomethingOnTileWrapper, this);
+}
+
+int Snake::blinkPixelWrapper(TaskInterface& ctx, void* object)
+{
+  static_cast<Snake*>(object)->blinkPixel();
+  return -1;
+}
+
+void Snake::blinkPixel()
+{
+  screen.blinkPixel();
 }

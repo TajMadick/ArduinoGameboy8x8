@@ -23,6 +23,7 @@ void Task::initializeTask(byte id, NewTaskParameters params)
   this->callback = params.callback;
   this->object = params.object;
   this->oneTime = params.oneTime;
+  this->nextTaskTime = millis() + params.interval;
   isActive = true;
 }
 

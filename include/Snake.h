@@ -29,6 +29,9 @@ class Snake: public Task
     void renderScreen();
     static int renderScreenWrapper(TaskInterface& ctx, void* object);
 
+    void blinkPixel();
+    static int blinkPixelWrapper(TaskInterface& ctx, void* object);
+
     void changeDir(); 
     static int changeDirWrapper(TaskInterface& ctx, void* object);
 

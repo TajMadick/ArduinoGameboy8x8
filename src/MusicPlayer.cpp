@@ -36,14 +36,15 @@ int MusicPlayer::PlaySongContinueWrapper(TaskInterface& ctx, void* object)
 {
   int pause = static_cast<MusicPlayer*>(object)->PlaySongContinue();
   ctx.addChild({(int)(pause*0.9), BuzzerNoToneWrapper, object, true});
+  Serial.println(pause*0.9);
   return pause;
 }
 
 
 int MusicPlayer::PlaySongContinue()
 {
-  // Sicherheitsnetz
-  if (!active) return 0;
+  // wenn music nicht activ ist
+  if (!active) return -1;
 
   int divider = 0;
   int noteDuration = 0;
@@ -75,6 +76,7 @@ int MusicPlayer::PlaySongContinue()
   // ich bin so dumm hab das += 2 vergessen jetzt hab ich bugs gesucht wo keine waren so lange
   currentSongTask.currentNote += 2;
   if (currentSongTask.currentNote >= song.notes * 2) currentSongTask.currentNote = 0;
+
 
   return noteDuration;
 }

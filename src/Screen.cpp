@@ -14,9 +14,10 @@ void Screen::setPixelBitMatrix(byte matrix[8], Coords tile, bool set)
   else matrix[tile.row] &= ~(1 << (7-tile.col));
 }
 
-void Screen::togglePixelBitMatrix(byte matrix[8], Coords tile)
+bool Screen::togglePixelBitMatrix(byte matrix[8], Coords tile)
 {
   matrix[tile.row] ^= (1 << (7-tile.col));
+  return getPixelBitMatrix(matrix, tile);
 }
 
 Screen::Screen() 
@@ -26,6 +27,20 @@ Screen::Screen()
   lc.setIntensity(0, 8);
   /* and clear the display */
   lc.clearDisplay(0);
+}
+
+void Screen::blinkPixel()
+{
+  for (int i = 0; i < 8; i++) {
+    for (int j = 0; j < 8; j++) {
+      Coords tile = {i, j};
+      if (getPixelBitMatrix(blinking, tile))
+      {
+        bool newState = togglePixelBitMatrix(screen, tile);
+        lc.setLed(0, 7-j, i, newState);
+      }
+    }
+  }
 }
 
 void Screen::drawScreen(bool (*isSomethingOnTileWrapper)(Coords, void*), void* object) 
@@ -39,20 +54,11 @@ void Screen::drawScreen(bool (*isSomethingOnTileWrapper)(Coords, void*), void* o
     for (int j = 0; j < 8; j++) {
       Coords tile = {i, j};
 
-      bool currentTileSet = isSomethingOnTileWrapper(tile, object) && !getPixelBitMatrix(hidden, tile);
-      bool prevScreenTileSet = getPixelBitMatrix(screen, tile);
+      // wenn Tile blinked nicht behandeln
+      if (getPixelBitMatrix(blinking, tile)) continue;
 
-      // Blinkente Pixel behandeln
-      Blink* pixel = &blinkingPixel[i][j];
-      if (pixel->blinking)
-      {
-        unsigned long currentMillis = millis();
-        if (currentMillis - pixel->lastBlinked > pixel->interval) 
-        {
-          pixel->lastBlinked = millis();
-          togglePixelBitMatrix(hidden, tile);
-        }
-      }
+      bool currentTileSet = isSomethingOnTileWrapper(tile, object);
+      bool prevScreenTileSet = getPixelBitMatrix(screen, tile);
 
       // Pixel setzen oder leeren nur wenn gerade Gegenteil ist
       if (prevScreenTileSet && !currentTileSet) 
@@ -70,13 +76,12 @@ void Screen::drawScreen(bool (*isSomethingOnTileWrapper)(Coords, void*), void* o
   }
 }
 
-void Screen::startBlinkingPixel(Coords tile, unsigned long interval)
+void Screen::startBlinkingPixel(Coords tile)
 {
-  blinkingPixel[tile.row][tile.col] = {true, interval, millis()};
+  setPixelBitMatrix(blinking, tile, 1);
 }
 
 void Screen::stopBlinkingPixel(Coords tile)
 {
-  blinkingPixel[tile.row][tile.col].blinking = false;
-  setPixelBitMatrix(hidden, tile, false);
+  setPixelBitMatrix(blinking, tile, 0);
 }

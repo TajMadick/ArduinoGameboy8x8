@@ -10,6 +10,7 @@
 
 Task tasks[MAX_TASKS];
 Program currentProgram;
+MusicPlayer music;
 
 byte uniqueId()
 {
@@ -61,9 +62,8 @@ void deleteTask(byte id)
 void setup() {
   Serial.begin(9600);
 
-  MusicPlayer music;
   addTask(-1, {0, music.PlaySongContinueWrapper, &music});
-  music.PlaySongInit(2);
+  music.PlaySongInit(16);
 
   byte id = uniqueId();
   TaskInterface ctx(id, addTask, deleteTask);
@@ -75,7 +75,6 @@ void loop() {
   {
     if (tasks[i].isActive && millis() >= tasks[i].nextTaskTime)
     {
-      //Serial.println(i, HEX);
       TaskInterface ctx(tasks[i].id, addTask, deleteTask);
 
       int newInterval = tasks[i].callback(ctx, tasks[i].object); 
