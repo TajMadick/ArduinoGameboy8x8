@@ -4,25 +4,13 @@
 #include "Types.h"
 #include "Program.h"
 
+#include <Arduino.h>
 #include <new>
 
 #define MAX_TASKS 5
 
 Task tasks[MAX_TASKS];
 Program currentProgram;
-
-void setup() {
-  Serial.begin(9600);
-
-  MusicPlayer music(11);
-  addTask(-1, {0, music.PlaySongContinueWrapper, &music});
-  music.PlaySongInit(2);
-
-  byte id = uniqueId();
-  TaskInterface ctx(id, addTask, deleteTask);
-  new (&currentProgram.snake) Snake(ctx, id);
-}
-
 
 byte uniqueId()
 {
@@ -69,6 +57,18 @@ void deleteTask(byte id)
 {
   (void)id;
   //funktioniert daweil noch nicht
+}
+
+void setup() {
+  Serial.begin(9600);
+
+  MusicPlayer music(11);
+  addTask(-1, {0, music.PlaySongContinueWrapper, &music});
+  music.PlaySongInit(2);
+
+  byte id = uniqueId();
+  TaskInterface ctx(id, addTask, deleteTask);
+  new (&currentProgram.snake) Snake(ctx, id);
 }
 
 void loop() {
