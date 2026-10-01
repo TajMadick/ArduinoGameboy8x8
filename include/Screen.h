@@ -1,8 +1,10 @@
 #pragma once
 
 #include <Arduino.h>
-#include "LedControl.h"
+#include <LedControl.h>
+
 #include "Types.h"
+#include "Constants.h"
 
 class Screen 
 {
@@ -16,7 +18,7 @@ class Screen
     byte screen[8];
     byte hidden[8];
     Blink blinkingPixel[8][8];
-    LedControl lc = LedControl(13, 8, 12, 1);
+    LedControl lc = LedControl(DIN_PIN, CLK_PIN, CS_PIN, 1);
 
     bool getPixelBitMatrix(byte matrix[8], Coords tile);
     void setPixelBitMatrix(byte matrix[8], Coords tile, bool set);

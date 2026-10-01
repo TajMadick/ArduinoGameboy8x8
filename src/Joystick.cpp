@@ -2,12 +2,12 @@
 
 Joystick::Joystick()
 {
-  pinMode(joystick_click, INPUT);
+  pinMode(JOYSTICK_CLICK_PIN, INPUT);
 }
 
 DIRECTION Joystick::getDir() {
-  short xTilt = analogRead(joystick_x);
-  short yTilt = analogRead(joystick_y);
+  short xTilt = analogRead(JOYSTICK_X_PIN);
+  short yTilt = analogRead(JOYSTICK_Y_PIN);
 
   short xTiltDiffToStart = abs(xTilt - 512);
   short yTiltDiffToStart = abs(yTilt - 512);

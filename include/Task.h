@@ -1,10 +1,10 @@
 #pragma once
 
 #include <Arduino.h>
+
 #include "Types.h"
 #include "TaskInterface.h"
-
-#define MAX_CHILDREN_TASKS 3
+#include "Constants.h"
 
 class Task {
 public:
@@ -30,5 +30,5 @@ public:
   bool oneTime = false;
 
 protected:
-  Task* children[MAX_CHILDREN_TASKS];
+  Task* children[MAX_TASK_CHILDREN_TASKS];
 };

@@ -3,11 +3,10 @@
 #include "Snake.h"
 #include "Types.h"
 #include "Program.h"
+#include "Constants.h"
 
 #include <Arduino.h>
 #include <new>
-
-#define MAX_TASKS 5
 
 Task tasks[MAX_TASKS];
 Program currentProgram;
@@ -62,7 +61,7 @@ void deleteTask(byte id)
 void setup() {
   Serial.begin(9600);
 
-  MusicPlayer music(11);
+  MusicPlayer music;
   addTask(-1, {0, music.PlaySongContinueWrapper, &music});
   music.PlaySongInit(2);
 

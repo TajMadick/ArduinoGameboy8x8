@@ -3,7 +3,7 @@
 Snake::Snake(TaskInterface& ctx, byte id)
 {
   this->id = id;
-  randomSeed(analogRead(5));
+  randomSeed(analogRead(EMPTY_ANALOG));
   spawnNewApple(appleTile);
 
   ctx.addChild({0, renderScreenWrapper, this});

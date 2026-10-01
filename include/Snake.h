@@ -1,10 +1,11 @@
 #pragma once
 
 #include <Arduino.h>
+
+#include "Constants.h"
 #include "Types.h"
 #include "Task.h"
 #include "TaskInterface.h"
-
 #include "Joystick.h"
 #include "Screen.h"
 
@@ -43,5 +44,4 @@ class Snake: public Task
   public:
     Snake(TaskInterface& ctx, byte id);
     ~Snake();
-
 };

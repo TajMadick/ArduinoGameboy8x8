@@ -2,7 +2,7 @@
 
 Buzzer::Buzzer()
 {
-  pinMode(buzzer, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
 }
 
 void Buzzer::playSound(int frequency, int duration) {
@@ -11,9 +11,9 @@ void Buzzer::playSound(int frequency, int duration) {
   double delayInMicroseconds = delayInMilliseconds * 1000;
   int loops = duration / (delayInMilliseconds * 2);
   for (int i = 0; i < loops; i++) {
-    digitalWrite(buzzer, HIGH);
+    digitalWrite(BUZZER_PIN, HIGH);
     delayMicroseconds(delayInMicroseconds);
-    digitalWrite(buzzer, LOW);
+    digitalWrite(BUZZER_PIN, LOW);
     delayMicroseconds(delayInMicroseconds);
   }
 }

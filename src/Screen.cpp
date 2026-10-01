@@ -1,5 +1,3 @@
-#include "HardwareSerial.h"
-#include "Arduino.h"
 #include "Screen.h"
 
 // man muss beim auslesen das col umdrehen -> 0 .. 7, 1 .. 6, 2.. 5

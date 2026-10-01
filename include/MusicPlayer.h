@@ -1,14 +1,14 @@
 #pragma once
 
 #include <Arduino.h>
+
 #include "Songs.h"
 #include "TaskInterface.h"
+#include "Constants.h"
 
 class MusicPlayer
 {
   private:
-    int buzzerPin;
-
     struct SongTask {
       Song song;
       int currentNote;
@@ -21,7 +21,7 @@ class MusicPlayer
     bool active;
 
 
-    MusicPlayer(int pin);
+    MusicPlayer();
     static int PlaySongContinueWrapper(TaskInterface& ctx, void* object);
     int PlaySongContinue();
 

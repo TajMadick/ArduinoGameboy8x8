@@ -28,7 +28,7 @@ void Task::initializeTask(byte id, NewTaskParameters params)
 
 void Task::addChild(Task* child)
 {
-  for (int i = 0; i < MAX_CHILDREN_TASKS; i++)
+  for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
   {
     if (!children[i]->isActive) children[i] = child;
   }
@@ -36,7 +36,7 @@ void Task::addChild(Task* child)
 
 void Task::clearChildren()
 {
-  for (int i = 0; i < MAX_CHILDREN_TASKS; i++) 
+  for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++) 
   {
     if (children[i]->isActive) 
     {

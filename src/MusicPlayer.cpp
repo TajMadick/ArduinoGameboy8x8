@@ -1,11 +1,7 @@
-#include "Arduino.h"
-#include "HardwareSerial.h"
 #include "MusicPlayer.h"
 
-MusicPlayer::MusicPlayer(int pin)
-{
-  buzzerPin = pin;
-}
+MusicPlayer::MusicPlayer()
+{}
 
 void MusicPlayer::PlaySongInit(int songIndex)
 {
@@ -32,8 +28,8 @@ int MusicPlayer::BuzzerNoToneWrapper(TaskInterface& ctx, void* object)
 
 void MusicPlayer::BuzzerNoTone()
 {
-  noTone(buzzerPin);
-  pinMode(buzzerPin, INPUT);
+  noTone(BUZZER_PIN);
+  pinMode(BUZZER_PIN, INPUT);
 }
 
 int MusicPlayer::PlaySongContinueWrapper(TaskInterface& ctx, void* object)
@@ -54,7 +50,7 @@ int MusicPlayer::PlaySongContinue()
 
   Song song = currentSongTask.song;
 
-  pinMode(buzzerPin, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
 
   divider = pgm_read_word_near(song.melody+currentSongTask.currentNote + 1);
   if (divider > 0) {
@@ -67,13 +63,13 @@ int MusicPlayer::PlaySongContinue()
   }
 
   if (pgm_read_word_near(song.melody+currentSongTask.currentNote) == 0) {
-    noTone(buzzerPin);
-    pinMode(buzzerPin, INPUT);
+    noTone(BUZZER_PIN);
+    pinMode(BUZZER_PIN, INPUT);
   }
   else { 
-    pinMode(buzzerPin, OUTPUT);
+    pinMode(BUZZER_PIN, OUTPUT);
     // we only play the note for 90% of the duration, leaving 10% as a pause
-    tone(buzzerPin, pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9);
+    tone(BUZZER_PIN, pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9);
   }
 
   // ich bin so dumm hab das += 2 vergessen jetzt hab ich bugs gesucht wo keine waren so lange
