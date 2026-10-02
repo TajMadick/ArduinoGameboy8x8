@@ -7,5 +7,6 @@ class Buzzer
 {
   public:
     Buzzer();
-    void playSound(int frequency, int duration);
+    static void warningSound();
+    static void BuzzerNoTone();
 };

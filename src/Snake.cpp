@@ -29,7 +29,7 @@ void Snake::move()
   Coords lastSnakePiece = snakePieces[snakeLength - 1];
 
   if (newHeadTile.col < 0 || newHeadTile.col > 7 || newHeadTile.row < 0 || newHeadTile.row > 7) {
-    //buzzer.playSound(100, 250);
+    buzzer.warningSound();
     changeGameState(DEAD);
     return;
   }
@@ -37,7 +37,7 @@ void Snake::move()
   // -1 da das letzte Snake Piece wegmoved
   for (int i = 0; i < snakeLength-1; i++) {
     if (newHeadTile.row == snakePieces[i].row && newHeadTile.col == snakePieces[i].col) {
-      //buzzer.playSound(100, 250);
+      buzzer.warningSound();
       changeGameState(DEAD);
       return;
     }

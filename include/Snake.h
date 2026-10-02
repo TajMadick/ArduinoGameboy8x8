@@ -8,6 +8,7 @@
 #include "TaskInterface.h"
 #include "Joystick.h"
 #include "Screen.h"
+#include "Buzzer.h"
 
 class Snake: public Task
 {
@@ -22,6 +23,7 @@ class Snake: public Task
 
     Joystick joystick;
     Screen screen;
+    Buzzer buzzer;
 
     TaskInterface ctx;
     
