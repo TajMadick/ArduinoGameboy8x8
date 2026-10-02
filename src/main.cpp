@@ -83,6 +83,8 @@ void loop() {
       {
         tasks[i].interval = newInterval;
       }
+      if (tasks[i].oneTime) tasks[i].isActive = false;
+
       tasks[i].nextTaskTime = tasks[i].nextTaskTime + tasks[i].interval;
     }
   }

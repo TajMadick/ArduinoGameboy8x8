@@ -36,7 +36,6 @@ int MusicPlayer::PlaySongContinueWrapper(TaskInterface& ctx, void* object)
 {
   int pause = static_cast<MusicPlayer*>(object)->PlaySongContinue();
   ctx.addChild({(int)(pause*0.9), BuzzerNoToneWrapper, object, true});
-  Serial.println(pause*0.9);
   return pause;
 }
 
