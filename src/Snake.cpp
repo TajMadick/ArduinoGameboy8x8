@@ -1,15 +1,15 @@
 #include "Snake.h"
 
-Snake::Snake(TaskInterface& ctx, byte id)
+Snake::Snake(TaskInterface ctx, byte id): ctx(ctx)
 {
   this->id = id;
   randomSeed(analogRead(EMPTY_ANALOG));
   spawnNewApple(appleTile);
 
   ctx.addChild({0, renderScreenWrapper, this});
-  ctx.addChild({400, blinkPixelWrapper, this});
+  ctx.addChild({SCREEN_BLINKING_INTERVAL, blinkPixelWrapper, this});
   ctx.addChild({0, changeDirWrapper, this});
-  ctx.addChild({speed, moveWrapper, this});
+  moveTask = ctx.addChild({SNAKE_MOVING_INTERVAL, moveWrapper, this});
 }
 
 int Snake::moveWrapper(TaskInterface& ctx, void* object) 
@@ -30,7 +30,7 @@ void Snake::move()
 
   if (newHeadTile.col < 0 || newHeadTile.col > 7 || newHeadTile.row < 0 || newHeadTile.row > 7) {
     //buzzer.playSound(100, 250);
-    gameOver = true;
+    changeGameState(DEAD);
     return;
   }
 
@@ -38,7 +38,7 @@ void Snake::move()
   for (int i = 0; i < snakeLength-1; i++) {
     if (newHeadTile.row == snakePieces[i].row && newHeadTile.col == snakePieces[i].col) {
       //buzzer.playSound(100, 250);
-      gameOver = true;
+      changeGameState(DEAD);
       return;
     }
   }
@@ -55,6 +55,25 @@ void Snake::move()
     snakeLength++;
     screen.stopBlinkingPixel(appleTile);
     spawnNewAppleOnRandomTile();
+  }
+}
+
+
+void Snake::changeGameState(SNAKE_GAME_STATE newState)
+{
+  if (gameState == newState) return;
+
+  switch (newState)
+  {
+  case PLAYING: 
+    moveTask = ctx.addChild({SNAKE_MOVING_INTERVAL, moveWrapper, this});
+    break;
+  case DEAD:
+    if (moveTask)
+      ctx.deleteTask(moveTask->id);
+    break;
+  default:
+    break;
   }
 }
 

@@ -32,3 +32,8 @@ struct NewTaskParameters {
     object(object), oneTime(oneTime)
     {}
 };
+
+enum SNAKE_GAME_STATE {
+    DEAD,
+    PLAYING
+};

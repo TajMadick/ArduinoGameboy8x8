@@ -31,7 +31,7 @@ byte uniqueId()
   return -1;
 }
 
-void addTask(byte parentId, NewTaskParameters params)
+Task* addTask(byte parentId, NewTaskParameters params)
 {
   Task* newTask = nullptr;
   for (int i = 0; i < MAX_TASKS; i++)
@@ -51,12 +51,18 @@ void addTask(byte parentId, NewTaskParameters params)
       tasks[i].addChild(newTask);
     }
   }
+  return newTask;
 }
 
 void deleteTask(byte id)
 {
-  (void)id;
-  //funktioniert daweil noch nicht
+  for (int i = 0; i < MAX_TASKS; i++)
+  {
+    if (tasks[i].id == id)
+    {
+      tasks[i].isActive = false;
+    }
+  }
 }
 
 void setup() {

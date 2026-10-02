@@ -3,10 +3,12 @@
 #include <Arduino.h>
 #include "Types.h"
 
+class Task;
+
 class TaskInterface 
 {
 private:
-  void (*_addChild)(
+  Task* (*_addChild)(
     byte parentId, 
     NewTaskParameters params
   );
@@ -19,7 +21,7 @@ private:
 public:
   TaskInterface(
     byte id, 
-    void (*addChild)(
+    Task* (*addChild)(
       byte parentId, 
       NewTaskParameters params
     ),
@@ -28,6 +30,7 @@ public:
     )
   );
   
-  void addChild(NewTaskParameters params);
+  Task* addChild(NewTaskParameters params);
   void deleteSelf();
+  void deleteTask(byte id);
 };

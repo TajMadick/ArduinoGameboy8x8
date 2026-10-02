@@ -15,13 +15,15 @@ class Snake: public Task
     Coords snakePieces[64] = { { 3, 3 }, { 3, 2 }, { 3, 1 } };
     int snakeLength = 3;
     Coords appleTile = { 3, 6 };
-    bool gameOver = false;
     DIRECTION currentDir = RIGHT;
     DIRECTION nextDir = NONE;
-    const int speed = 400;
+    SNAKE_GAME_STATE gameState = PLAYING;
+    Task* moveTask = nullptr;
 
     Joystick joystick;
     Screen screen;
+
+    TaskInterface ctx;
     
     void move();
     static int moveWrapper(TaskInterface& ctx, void* object);
@@ -38,6 +40,7 @@ class Snake: public Task
     bool isSomethingOnTile(Coords tile);
     static bool isSomethingOnTileWrapper(Coords tile, void* object);
 
+    void changeGameState(SNAKE_GAME_STATE newState);
     bool isSnakePieceOnTile(Coords tile);
     bool isAppleOnTile(Coords tile);
     void spawnNewApple(Coords tile);
@@ -45,6 +48,6 @@ class Snake: public Task
     Coords calcNewTile(Coords oldTile, DIRECTION dir);
 
   public:
-    Snake(TaskInterface& ctx, byte id);
+    Snake(TaskInterface ctx, byte id);
     ~Snake();
 };

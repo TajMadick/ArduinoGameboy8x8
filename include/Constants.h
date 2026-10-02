@@ -12,7 +12,8 @@
 
 #define EMPTY_ANALOG                5
 
-#define MAX_TASK_CHILDREN_TASKS     4
-#define MAX_TASKS                   6
+#define MAX_TASK_CHILDREN_TASKS     5
+#define MAX_TASKS                   10
 
 #define SCREEN_BLINKING_INTERVAL    250
+#define SNAKE_MOVING_INTERVAL       400

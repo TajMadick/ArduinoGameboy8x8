@@ -2,7 +2,7 @@
 
 TaskInterface::TaskInterface(
   byte id, 
-  void (*addChild)(
+  Task* (*addChild)(
     byte parentId, 
     NewTaskParameters params
   ),
@@ -14,12 +14,18 @@ TaskInterface::TaskInterface(
   
 }
 
-void TaskInterface::addChild(NewTaskParameters params)
+Task* TaskInterface::addChild(NewTaskParameters params)
 {
-  _addChild(ID_OfThisTask, params);
+  return _addChild(ID_OfThisTask, params);
 }
 
 void TaskInterface::deleteSelf()
 {
   _deleteTask(ID_OfThisTask);
+}
+
+
+void TaskInterface::deleteTask(byte id)
+{
+  _deleteTask(id);
 }
