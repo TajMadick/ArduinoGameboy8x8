@@ -1,6 +1,6 @@
 #include "Snake.h"
 
-Snake::Snake(TaskInterface ctx, byte id): buzzer(ctx), ctx(ctx)
+Snake::Snake(TaskInterface ctx, byte id, IO io): io(io), ctx(ctx)
 {
   this->id = id;
   randomSeed(analogRead(EMPTY_ANALOG));
@@ -29,7 +29,7 @@ void Snake::move()
   Coords lastSnakePiece = snakePieces[snakeLength - 1];
 
   if (newHeadTile.col < 0 || newHeadTile.col > 7 || newHeadTile.row < 0 || newHeadTile.row > 7) {
-    buzzer.warningSound();
+    io.buzzer->warningSound(ctx);
     changeGameState(DEAD);
     return;
   }
@@ -37,7 +37,7 @@ void Snake::move()
   // -1 da das letzte Snake Piece wegmoved
   for (int i = 0; i < snakeLength-1; i++) {
     if (newHeadTile.row == snakePieces[i].row && newHeadTile.col == snakePieces[i].col) {
-      buzzer.warningSound();
+      io.buzzer->warningSound(ctx);
       changeGameState(DEAD);
       return;
     }
@@ -53,7 +53,7 @@ void Snake::move()
   if (newHeadTile.row == appleTile.row && newHeadTile.col == appleTile.col) {
     snakePieces[snakeLength] = lastSnakePiece;
     snakeLength++;
-    screen.stopBlinkingPixel(appleTile);
+    io.screen->stopBlinkingPixel(appleTile);
     spawnNewAppleOnRandomTile();
   }
 }
@@ -106,7 +106,7 @@ bool Snake::isSomethingOnTile(Coords tile)
 
 void Snake::spawnNewApple(Coords tile) 
 {
-  screen.startBlinkingPixel(tile);
+  io.screen->startBlinkingPixel(tile);
   appleTile = tile;
 }
 
@@ -149,7 +149,7 @@ int Snake::changeDirWrapper(TaskInterface& ctx, void* object)
 
 void Snake::changeDir() 
 {
-  DIRECTION dir = joystick.getDir();
+  DIRECTION dir = io.joystick->getDir();
 
   if (dir == 4) return;
   if (currentDir == dir || nextDir == dir ) return;
@@ -177,7 +177,7 @@ int Snake::renderScreenWrapper(TaskInterface& ctx, void* object)
 
 void Snake::renderScreen()
 {
-  screen.drawScreen(isSomethingOnTileWrapper, this);
+  io.screen->drawScreen(isSomethingOnTileWrapper, this);
 }
 
 int Snake::blinkPixelWrapper(TaskInterface& ctx, void* object)
@@ -188,5 +188,5 @@ int Snake::blinkPixelWrapper(TaskInterface& ctx, void* object)
 
 void Snake::blinkPixel()
 {
-  screen.blinkPixel();
+  io.screen->blinkPixel();
 }

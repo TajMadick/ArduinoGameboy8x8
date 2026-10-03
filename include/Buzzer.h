@@ -7,12 +7,12 @@
 class Buzzer
 {
   private:
-    TaskInterface ctx;
+    unsigned long alarmBusyTill = 0;
 
   public:
-    Buzzer(TaskInterface ctx);
-    void warningSound();
-    static void BuzzerNoToneTask(TaskInterface& ctx, void* object);
-    static void BuzzerNoTone();
-    static void BuzzerPlayTone(unsigned int frequency, unsigned long duration);
+    Buzzer();
+    void warningSound(TaskInterface ctx);
+    static int BuzzerNoToneTask(TaskInterface& ctx, void* object);
+    void BuzzerNoTone();
+    void BuzzerPlayTone(unsigned int frequency, unsigned long duration);
 };

@@ -4,13 +4,20 @@
 #include "Types.h"
 #include "Program.h"
 #include "Constants.h"
+#include "Buzzer.h"
+#include "Joystick.h"
+#include "Screen.h"
 
 #include <Arduino.h>
 #include <new>
 
 Task tasks[MAX_TASKS];
 Program currentProgram;
-MusicPlayer music;
+MusicPlayer* music;
+Screen screen;
+Joystick joystick;
+Buzzer buzzer;
+IO io = {&screen, &joystick, &buzzer};
 
 byte uniqueId()
 {
@@ -68,12 +75,17 @@ void deleteTask(byte id)
 void setup() {
   Serial.begin(9600);
 
-  addTask(-1, {0, music.PlaySongContinueWrapper, &music});
-  //music.PlaySongInit(16);
+  byte musicId = uniqueId();
+  TaskInterface ctxMusic(musicId, addTask, deleteTask); 
+  // static damit Objekt nicht nach setup zerstört wird
+  static MusicPlayer musicObject(ctxMusic, musicId, io);
+  music = &musicObject;
 
-  byte id = uniqueId();
-  TaskInterface ctx(id, addTask, deleteTask);
-  new (&currentProgram.snake) Snake(ctx, id);
+  music->PlaySongInit(16);
+
+  byte snakeId = uniqueId();
+  TaskInterface ctxSnake(snakeId, addTask, deleteTask);
+  new (&currentProgram.snake) Snake(ctxSnake, snakeId, io);
 }
 
 void loop() {

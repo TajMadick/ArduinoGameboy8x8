@@ -3,6 +3,9 @@
 #include <Arduino.h>
 
 class TaskInterface; // nur ankündigen ... nicht includen sonst circualr
+class Screen;
+class Buzzer;
+class Joystick;
 
 enum DIRECTION {
     UP,
@@ -37,3 +40,9 @@ enum SNAKE_GAME_STATE {
     DEAD,
     PLAYING
 };
+
+struct IO {
+    Screen* screen;
+    Joystick* joystick;
+    Buzzer* buzzer;
+};  

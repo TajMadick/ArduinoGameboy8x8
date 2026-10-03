@@ -1,13 +1,14 @@
 #include "MusicPlayer.h"
 
-MusicPlayer::MusicPlayer(TaskInterface ctx): buzzer(ctx), ctx(ctx)
+MusicPlayer::MusicPlayer(TaskInterface ctx, byte id, IO io): ctx(ctx), io(io) 
 {
+  this->id = id;
   ctx.addChild({0, PlaySongContinueWrapper, this});
 }
 
 void MusicPlayer::PlaySongInit(int songIndex)
 {
-  active = true;
+  playing = true;
   currentSongTask =  {
     songs[songIndex],
     0,
@@ -16,13 +17,14 @@ void MusicPlayer::PlaySongInit(int songIndex)
 
 void MusicPlayer::PlaySongStop()
 {
-  active = false;
+  playing = false;
 }
 
 int MusicPlayer::PlaySongContinueWrapper(TaskInterface& ctx, void* object)
 {
-  int pause = static_cast<MusicPlayer*>(object)->PlaySongContinue();
-  ctx.addChild({(int)(pause*0.9), Buzzer.BuzzerNoTone, &buzzer, true});
+  MusicPlayer* self = static_cast<MusicPlayer*>(object);
+  int pause = self->PlaySongContinue();
+  ctx.addChild({(int)(pause*0.9), Buzzer::BuzzerNoToneTask, self->io.buzzer, true});
   return pause;
 }
 
@@ -30,15 +32,12 @@ int MusicPlayer::PlaySongContinueWrapper(TaskInterface& ctx, void* object)
 int MusicPlayer::PlaySongContinue()
 {
   // wenn music nicht activ ist
-  if (!active) return -1;
+  if (!playing) return -1;
 
   int divider = 0;
   int noteDuration = 0;
 
   Song song = currentSongTask.song;
-
-  // schauen obs funktioniert wenn ja löschen
-  // pinMode(BUZZER_PIN, OUTPUT);
 
   divider = pgm_read_word_near(song.melody+currentSongTask.currentNote + 1);
   if (divider > 0) {
@@ -51,11 +50,11 @@ int MusicPlayer::PlaySongContinue()
   }
 
   if (pgm_read_word_near(song.melody+currentSongTask.currentNote) == 0) {
-    buzzer.BuzzerNoTone();
+    io.buzzer->BuzzerNoTone();
   }
   else { 
     // we only play the note for 90% of the duration, leaving 10% as a pause
-    buzzer.BuzzerPlayTone(pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9);
+    io.buzzer->BuzzerPlayTone(pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9);
   }
 
   // ich bin so dumm hab das += 2 vergessen jetzt hab ich bugs gesucht wo keine waren so lange

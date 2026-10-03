@@ -21,9 +21,7 @@ class Snake: public Task
     SNAKE_GAME_STATE gameState = PLAYING;
     Task* moveTask = nullptr;
 
-    Joystick joystick;
-    Screen screen;
-    Buzzer buzzer;
+    IO io;
 
     TaskInterface ctx;
     
@@ -50,6 +48,6 @@ class Snake: public Task
     Coords calcNewTile(Coords oldTile, DIRECTION dir);
 
   public:
-    Snake(TaskInterface ctx, byte id);
+    Snake(TaskInterface ctx, byte id, IO io);
     ~Snake();
 };
