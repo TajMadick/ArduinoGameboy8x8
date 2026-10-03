@@ -5,6 +5,7 @@
 #include "Songs.h"
 #include "TaskInterface.h"
 #include "Constants.h"
+#include "Buzzer.h"
 
 class MusicPlayer
 {
@@ -15,18 +16,16 @@ class MusicPlayer
     };
 
     SongTask currentSongTask;
+    TaskInterface ctx;
+    Buzzer buzzer;
 
   public:
     int songCount = songCount;
     bool active;
 
-
-    MusicPlayer();
+    MusicPlayer(TaskInterface ctx);
     static int PlaySongContinueWrapper(TaskInterface& ctx, void* object);
     int PlaySongContinue();
-
-    static int BuzzerNoToneWrapper(TaskInterface& ctx, void* object);
-    void BuzzerNoTone();
 
     void PlaySongInit(int songIndex);
     void PlaySongStop();

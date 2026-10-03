@@ -1,7 +1,9 @@
 #include "MusicPlayer.h"
 
-MusicPlayer::MusicPlayer()
-{}
+MusicPlayer::MusicPlayer(TaskInterface ctx): buzzer(ctx), ctx(ctx)
+{
+  ctx.addChild({0, PlaySongContinueWrapper, this});
+}
 
 void MusicPlayer::PlaySongInit(int songIndex)
 {
@@ -17,25 +19,10 @@ void MusicPlayer::PlaySongStop()
   active = false;
 }
 
-int MusicPlayer::BuzzerNoToneWrapper(TaskInterface& ctx, void* object)
-{
-  // currently unused - silencing compiler
-  (void)ctx;
-
-  static_cast<MusicPlayer*>(object)->BuzzerNoTone();
-  return -1;
-}
-
-void MusicPlayer::BuzzerNoTone()
-{
-  noTone(BUZZER_PIN);
-  pinMode(BUZZER_PIN, INPUT);
-}
-
 int MusicPlayer::PlaySongContinueWrapper(TaskInterface& ctx, void* object)
 {
   int pause = static_cast<MusicPlayer*>(object)->PlaySongContinue();
-  ctx.addChild({(int)(pause*0.9), BuzzerNoToneWrapper, object, true});
+  ctx.addChild({(int)(pause*0.9), Buzzer.BuzzerNoTone, &buzzer, true});
   return pause;
 }
 
@@ -50,7 +37,8 @@ int MusicPlayer::PlaySongContinue()
 
   Song song = currentSongTask.song;
 
-  pinMode(BUZZER_PIN, OUTPUT);
+  // schauen obs funktioniert wenn ja löschen
+  // pinMode(BUZZER_PIN, OUTPUT);
 
   divider = pgm_read_word_near(song.melody+currentSongTask.currentNote + 1);
   if (divider > 0) {
@@ -63,13 +51,11 @@ int MusicPlayer::PlaySongContinue()
   }
 
   if (pgm_read_word_near(song.melody+currentSongTask.currentNote) == 0) {
-    noTone(BUZZER_PIN);
-    pinMode(BUZZER_PIN, INPUT);
+    buzzer.BuzzerNoTone();
   }
   else { 
-    pinMode(BUZZER_PIN, OUTPUT);
     // we only play the note for 90% of the duration, leaving 10% as a pause
-    tone(BUZZER_PIN, pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9);
+    buzzer.BuzzerPlayTone(pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9);
   }
 
   // ich bin so dumm hab das += 2 vergessen jetzt hab ich bugs gesucht wo keine waren so lange
