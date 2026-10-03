@@ -1,6 +1,6 @@
 #include "Snake.h"
 
-Snake::Snake(TaskInterface ctx, byte id): ctx(ctx)
+Snake::Snake(TaskInterface ctx, byte id): buzzer(buzzer), ctx(ctx)
 {
   this->id = id;
   randomSeed(analogRead(EMPTY_ANALOG));

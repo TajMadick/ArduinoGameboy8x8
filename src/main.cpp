@@ -69,7 +69,7 @@ void setup() {
   Serial.begin(9600);
 
   addTask(-1, {0, music.PlaySongContinueWrapper, &music});
-  music.PlaySongInit(16);
+  //music.PlaySongInit(16);
 
   byte id = uniqueId();
   TaskInterface ctx(id, addTask, deleteTask);
