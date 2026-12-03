@@ -5,6 +5,9 @@
 #include "Task.h"
 #include "MusicPlayer.h"
 
+// Inn io drinnen - DO NOT DELETE -
+#include "Buzzer.h"
+
 class SoundEffectPlayer : public Task
 {
   private:

@@ -12,16 +12,18 @@ int Buzzer::BuzzerNoToneWrapper(TaskInterface& ctx, void* object)
 
 void Buzzer::BuzzerNoTone()
 {
-  if (millis() > toneTill)
+  if (millis() >= toneTill)
   {
     noTone(BUZZER_PIN);
     pinMode(BUZZER_PIN, INPUT);
+    tonePrio = None;
   }
 }
 
+// Vielleicht noch Tokens einbauen mit ID und Buffer
 void Buzzer::BuzzerPlayTone(TaskInterface& ctx, unsigned int frequency, unsigned long duration, BuzzerPriority prio)
 {
-  if (prio >= tonePrio || millis() < toneTill)
+  if (prio >= tonePrio || millis() > toneTill)
   {
     // neuen Ton setzen
     tonePrio = prio;
