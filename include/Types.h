@@ -50,6 +50,11 @@ enum MUSIK_PLAYER_STATE {
     PLAYLIST
 };
 
+enum PROGRAM {
+    MENU = 0,
+    SNAKE = 1,
+};
+
 struct IO {
     Screen* screen;
     Joystick* joystick;

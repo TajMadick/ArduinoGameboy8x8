@@ -12,6 +12,11 @@ Snake::Snake(TaskInterface ctx, IO io):
   moveTask = ctx.addChild({SNAKE_MOVING_INTERVAL, moveWrapper, this});
 }
 
+Snake::~Snake()
+{
+  clearChildren();
+}
+
 int Snake::moveWrapper(TaskInterface& ctx, void* object) 
 {
   static_cast<Snake*>(object)->move();

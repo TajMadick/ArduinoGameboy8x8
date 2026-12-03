@@ -33,7 +33,8 @@ void Buzzer::BuzzerPlayTone(TaskInterface& ctx, unsigned int frequency, unsigned
     pinMode(BUZZER_PIN, INPUT);
     tone(BUZZER_PIN, frequency, duration);
 
-    // Task hinzufügen der den Ton wieder stoppt
-    ctx.addChild({duration, BuzzerNoToneWrapper, this, true});
+    // als RootTask eintragen, da dieser nicht gestoppt werden soll, wenn ein
+    // Programm beendet wird
+    ctx.addRootTask({duration, BuzzerNoToneWrapper, this, true});
   }
 }

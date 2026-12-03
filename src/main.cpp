@@ -81,28 +81,58 @@ void deleteTask(byte id)
 
 Interfaces interfaces = {addTaskToParent, addTask, deleteTask};
 
+void changeProgram(PROGRAM newProgram);
+void loadSnake()
+{
+  byte id = uniqueId();
+  TaskInterface ctxSnake(id, interfaces, changeProgram);
+  new (&currentProgram.snake) Snake(ctxSnake, io);
+  currentProgram.snake.initializeTask(id);
+}
+
+void loadMenu()
+{
+  byte id = uniqueId();
+  TaskInterface ctxMenu(id, interfaces, changeProgram);
+  new (&currentProgram.menu) Menu(ctxMenu, io);
+  currentProgram.snake.initializeTask(id);
+}
+
+void changeProgram(PROGRAM newProgram)
+{
+  switch (newProgram)
+  {
+  case MENU:
+    loadMenu();
+    break;
+  case SNAKE:
+    loadSnake();
+    break;
+  default:
+    break;
+  }
+}
+
+
 void setup() {
   Serial.begin(9600);
 
   byte musicId = uniqueId();
-  TaskInterface ctxMusic(musicId, interfaces); 
+  TaskInterface ctxMusic(musicId, interfaces, changeProgram); 
   // static damit Objekt nicht nach setup zerstört wird
   static MusicPlayer musicObject(ctxMusic, io);
   musicObject.initializeTask(musicId);
   io.musicPlayer = &musicObject;
 
   byte soundEffectId = uniqueId();
-  TaskInterface ctxSoundEffect(soundEffectId, interfaces); 
+  TaskInterface ctxSoundEffect(soundEffectId, interfaces, changeProgram); 
   static SoundEffectPlayer soundEffectObject(ctxSoundEffect, io, &musicObject);
   soundEffectObject.initializeTask(soundEffectId);
   io.soundEffectPlayer = &soundEffectObject;
 
   io.musicPlayer->LoadRecord(16);
 
-  byte snakeId = uniqueId();
-  TaskInterface ctxSnake(snakeId, interfaces);
-  new (&currentProgram.snake) Snake(ctxSnake, io);
-  currentProgram.snake.initializeTask(snakeId);
+  loadSnake();
 }
 
 void loop() {
@@ -110,7 +140,7 @@ void loop() {
   {
     if (tasks[i].runInIntervals && millis() >= tasks[i].nextTaskTime)
     {
-      TaskInterface ctx(tasks[i].id, interfaces);
+      TaskInterface ctx(tasks[i].id, interfaces, changeProgram);
 
       int newInterval = tasks[i].callback(ctx, tasks[i].object); 
 

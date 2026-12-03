@@ -12,9 +12,7 @@
 // man IO hernimmt muss man die Sachen die man aus IO hernimmt importieren
 #include "Screen.h"
 #include "Joystick.h"
-#include "MusicPlayer.h"
 #include "SoundEffectPlayer.h"
-#include "Buzzer.h"
 
 class Snake: public Task
 {

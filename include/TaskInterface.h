@@ -23,15 +23,18 @@ class TaskInterface
 private:
   Interfaces interfaces;
   byte ID_OfThisTask;
+  void (*changeProgramInterface)(PROGRAM newProgram);
 
 public:
   TaskInterface(
     byte id, 
-    Interfaces interfaces
+    Interfaces interfaces,
+    void (*changeProgram)(PROGRAM newProgram)
   );
   
   Task* addChild(NewTaskParameters params);
   Task* addRootTask(NewTaskParameters params);
+  void changeProgram(PROGRAM newProgram);
   void deleteSelf();
   void deleteTask(byte id);
 };
