@@ -6,8 +6,14 @@
 #include "Types.h"
 #include "Task.h"
 #include "TaskInterface.h"
-#include "Joystick.h"
+
+// Do not Delete - I wiederholen - Do not Delete
+// In Types werden diese Sachen forward declared für IO und wenn 
+// man IO hernimmt muss man die Sachen die man aus IO hernimmt importieren
 #include "Screen.h"
+#include "Joystick.h"
+#include "MusicPlayer.h"
+#include "SoundEffectPlayer.h"
 #include "Buzzer.h"
 
 class Snake: public Task
@@ -48,6 +54,6 @@ class Snake: public Task
     Coords calcNewTile(Coords oldTile, DIRECTION dir);
 
   public:
-    Snake(TaskInterface ctx, byte id, IO io);
+    Snake(TaskInterface ctx, IO io);
     ~Snake();
 };

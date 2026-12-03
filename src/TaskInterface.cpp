@@ -2,30 +2,26 @@
 
 TaskInterface::TaskInterface(
   byte id, 
-  Task* (*addChild)(
-    byte parentId, 
-    NewTaskParameters params
-  ),
-  void (*deleteTask)(
-    byte id
-  )
-  ): _addChild(addChild), _deleteTask(deleteTask), ID_OfThisTask(id)
-{
-  
-}
+  Interfaces interfaces
+  ): interfaces(interfaces), ID_OfThisTask(id)
+{ }
 
 Task* TaskInterface::addChild(NewTaskParameters params)
 {
-  return _addChild(ID_OfThisTask, params);
+  return interfaces.addTask(ID_OfThisTask, params);
+}
+
+Task* TaskInterface::addRootTask(NewTaskParameters params)
+{
+  return interfaces.addRootTask(params);
 }
 
 void TaskInterface::deleteSelf()
 {
-  _deleteTask(ID_OfThisTask);
+  interfaces.deleteTask(ID_OfThisTask);
 }
-
 
 void TaskInterface::deleteTask(byte id)
 {
-  _deleteTask(id);
+  interfaces.deleteTask(id);
 }

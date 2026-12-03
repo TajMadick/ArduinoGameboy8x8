@@ -5,32 +5,33 @@
 
 class Task;
 
-class TaskInterface 
-{
-private:
-  Task* (*_addChild)(
+struct Interfaces {
+  Task* (*addTask)(
     byte parentId, 
     NewTaskParameters params
   );
-  void (*_deleteTask)(
+  Task* (*addRootTask)(
+    NewTaskParameters params
+  );
+  void (*deleteTask)(
     byte id
   );
+};
 
+class TaskInterface 
+{
+private:
+  Interfaces interfaces;
   byte ID_OfThisTask;
 
 public:
   TaskInterface(
     byte id, 
-    Task* (*addChild)(
-      byte parentId, 
-      NewTaskParameters params
-    ),
-    void (*deleteTask)(
-      byte id
-    )
+    Interfaces interfaces
   );
   
   Task* addChild(NewTaskParameters params);
+  Task* addRootTask(NewTaskParameters params);
   void deleteSelf();
   void deleteTask(byte id);
 };

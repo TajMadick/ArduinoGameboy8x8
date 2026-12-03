@@ -6,6 +6,8 @@ class TaskInterface; // nur ankündigen ... nicht includen sonst circualr
 class Screen;
 class Buzzer;
 class Joystick;
+class SoundEffectPlayer;
+class MusicPlayer;
 
 enum DIRECTION {
     UP,
@@ -41,8 +43,23 @@ enum SNAKE_GAME_STATE {
     PLAYING
 };
 
+enum MUSIK_PLAYER_STATE {
+    RECORD_LOADED,
+    EMPTY,
+    SHUFFLE,
+    PLAYLIST
+};
+
 struct IO {
     Screen* screen;
     Joystick* joystick;
     Buzzer* buzzer;
+    SoundEffectPlayer* soundEffectPlayer;
+    MusicPlayer* musicPlayer;
 };  
+
+enum BuzzerPriority {
+    None = 0,
+    Music = 1,
+    Sound = 2,
+};

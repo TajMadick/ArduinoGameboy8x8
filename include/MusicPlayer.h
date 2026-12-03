@@ -8,7 +8,7 @@
 #include "Constants.h"
 #include "Buzzer.h"
 
-class MusicPlayer: public Task
+class MusicPlayer : public Task
 {
   private:
     struct SongTask {
@@ -16,18 +16,27 @@ class MusicPlayer: public Task
       int currentNote;
     };
 
+    struct PlayableNote {
+      int frequency;
+      int durationMs;
+    };
+
     SongTask currentSongTask;
+    PlayableNote currentNote;
     TaskInterface ctx;
     IO io;
 
   public:
     int songCount = songCount;
-    bool playing;
+    bool playing = false;
+    MUSIK_PLAYER_STATE state = EMPTY;
 
-    MusicPlayer(TaskInterface ctx, byte id, IO io);
-    static int PlaySongContinueWrapper(TaskInterface& ctx, void* object);
-    int PlaySongContinue();
+    MusicPlayer(TaskInterface ctx, IO io);
+    static int NextNoteInSongWrapper(TaskInterface& ctx, void* object);
+    int NextNoteInSong();
+    void ResumeSong(TaskInterface& ctx, void* object);
+    static int ResumeSongWrapper(TaskInterface& ctx, void* object);
 
-    void PlaySongInit(int songIndex);
-    void PlaySongStop();
+    void LoadRecord(int songIndex);
+    void StopSong();
 };

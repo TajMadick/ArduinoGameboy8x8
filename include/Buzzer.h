@@ -2,17 +2,18 @@
 
 #include <Arduino.h>
 #include "Constants.h"
+#include "Types.h"
 #include "TaskInterface.h"
 
 class Buzzer
 {
-  private:
-    unsigned long alarmBusyTill = 0;
+  private:  
+    BuzzerPriority tonePrio = None;
+    unsigned long toneTill = -1;
 
   public:
     Buzzer();
-    void warningSound(TaskInterface ctx);
-    static int BuzzerNoToneTask(TaskInterface& ctx, void* object);
+    static int BuzzerNoToneWrapper(TaskInterface& ctx, void* object);
     void BuzzerNoTone();
-    void BuzzerPlayTone(unsigned int frequency, unsigned long duration);
+    void BuzzerPlayTone(TaskInterface& ctx, unsigned int frequency, unsigned long duration, BuzzerPriority prio);
 };

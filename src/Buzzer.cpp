@@ -1,18 +1,10 @@
 #include "Buzzer.h"
 
+
 Buzzer::Buzzer()
-{
+{}
 
-}
-
-void Buzzer::warningSound(TaskInterface ctx)
-{
-  BuzzerPlayTone(BUZZER_WARNING_FREQUENCY, BUZZER_WARNING_DURATION);
-  alarmBusyTill = millis() + BUZZER_WARNING_DURATION;
-  ctx.addChild({BUZZER_WARNING_DURATION, BuzzerNoToneTask, this, true});
-}
-
-int Buzzer::BuzzerNoToneTask(TaskInterface& ctx, void* object)
+int Buzzer::BuzzerNoToneWrapper(TaskInterface& ctx, void* object)
 {
   static_cast<Buzzer*>(object)->BuzzerNoTone();
   return 0;
@@ -20,18 +12,26 @@ int Buzzer::BuzzerNoToneTask(TaskInterface& ctx, void* object)
 
 void Buzzer::BuzzerNoTone()
 {
-  if (millis() >= alarmBusyTill)
+  if (millis() > toneTill)
   {
     noTone(BUZZER_PIN);
     pinMode(BUZZER_PIN, INPUT);
   }
 }
 
-void Buzzer::BuzzerPlayTone(unsigned int frequency, unsigned long duration)
+void Buzzer::BuzzerPlayTone(TaskInterface& ctx, unsigned int frequency, unsigned long duration, BuzzerPriority prio)
 {
-  if (millis() >= alarmBusyTill)
+  if (prio >= tonePrio || millis() < toneTill)
   {
+    // neuen Ton setzen
+    tonePrio = prio;
+    toneTill = millis() + duration;
+
+    // Ton abspielen
     pinMode(BUZZER_PIN, INPUT);
     tone(BUZZER_PIN, frequency, duration);
+
+    // Task hinzufügen der den Ton wieder stoppt
+    ctx.addChild({duration, BuzzerNoToneWrapper, this, true});
   }
 }

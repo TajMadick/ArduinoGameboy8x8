@@ -1,5 +1,6 @@
 #include "MusicPlayer.h"
 #include "Task.h"
+#include "TaskInterface.h"
 #include "Snake.h"
 #include "Types.h"
 #include "Program.h"
@@ -7,17 +8,18 @@
 #include "Buzzer.h"
 #include "Joystick.h"
 #include "Screen.h"
+#include "SoundEffectPlayer.h"
 
 #include <Arduino.h>
 #include <new>
 
 Task tasks[MAX_TASKS];
 Program currentProgram;
-MusicPlayer* music;
 Screen screen;
 Joystick joystick;
 Buzzer buzzer;
-IO io = {&screen, &joystick, &buzzer};
+// Pointer zu Musikplayer und Soundeffektplayer werden in setup reingemacht
+IO io = {&screen, &joystick, &buzzer, nullptr, nullptr};
 
 byte uniqueId()
 {
@@ -27,7 +29,7 @@ byte uniqueId()
     unique = true;
     for (int j = 0; j < MAX_TASKS; j++)
     {
-      if (tasks[j].isActive && tasks[j].id == i)
+      if (tasks[j].runInIntervals && tasks[j].id == i)
       {
         unique = false;
         break;
@@ -38,19 +40,24 @@ byte uniqueId()
   return -1;
 }
 
-Task* addTask(byte parentId, NewTaskParameters params)
+Task* addTask(NewTaskParameters params)
 {
   Task* newTask = nullptr;
   for (int i = 0; i < MAX_TASKS; i++)
   {
-    if (!tasks[i].isActive)
+    if (!tasks[i].runInIntervals)
     {
       tasks[i].initializeTask(uniqueId(), params);
       newTask = &tasks[i];
       break;
     }
   }
+  return newTask;
+}
 
+Task* addTaskToParent(byte parentId, NewTaskParameters params)
+{
+  Task* newTask = addTask(params);
   for (int i = 0; i < MAX_TASKS; i++)
   {
     if (tasks[i].id == parentId)
@@ -67,33 +74,43 @@ void deleteTask(byte id)
   {
     if (tasks[i].id == id)
     {
-      tasks[i].isActive = false;
+      tasks[i].runInIntervals = false;
     }
   }
 }
+
+Interfaces interfaces = {addTaskToParent, addTask, deleteTask};
 
 void setup() {
   Serial.begin(9600);
 
   byte musicId = uniqueId();
-  TaskInterface ctxMusic(musicId, addTask, deleteTask); 
+  TaskInterface ctxMusic(musicId, interfaces); 
   // static damit Objekt nicht nach setup zerstört wird
-  static MusicPlayer musicObject(ctxMusic, musicId, io);
-  music = &musicObject;
+  static MusicPlayer musicObject(ctxMusic, io);
+  musicObject.initializeTask(musicId);
+  io.musicPlayer = &musicObject;
 
-  music->PlaySongInit(16);
+  byte soundEffectId = uniqueId();
+  TaskInterface ctxSoundEffect(soundEffectId, interfaces); 
+  static SoundEffectPlayer soundEffectObject(ctxSoundEffect, io, &musicObject);
+  soundEffectObject.initializeTask(soundEffectId);
+  io.soundEffectPlayer = &soundEffectObject;
+
+  io.musicPlayer->LoadRecord(16);
 
   byte snakeId = uniqueId();
-  TaskInterface ctxSnake(snakeId, addTask, deleteTask);
-  new (&currentProgram.snake) Snake(ctxSnake, snakeId, io);
+  TaskInterface ctxSnake(snakeId, interfaces);
+  new (&currentProgram.snake) Snake(ctxSnake, io);
+  currentProgram.snake.initializeTask(snakeId);
 }
 
 void loop() {
   for (int i = 0; i < MAX_TASKS; i++)
   {
-    if (tasks[i].isActive && millis() >= tasks[i].nextTaskTime)
+    if (tasks[i].runInIntervals && millis() >= tasks[i].nextTaskTime)
     {
-      TaskInterface ctx(tasks[i].id, addTask, deleteTask);
+      TaskInterface ctx(tasks[i].id, interfaces);
 
       int newInterval = tasks[i].callback(ctx, tasks[i].object); 
 
@@ -101,7 +118,7 @@ void loop() {
       {
         tasks[i].interval = newInterval;
       }
-      if (tasks[i].oneTime) tasks[i].isActive = false;
+      if (tasks[i].oneTime) tasks[i].runInIntervals = false;
 
       tasks[i].nextTaskTime = tasks[i].nextTaskTime + tasks[i].interval;
     }

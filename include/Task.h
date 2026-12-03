@@ -16,6 +16,9 @@ public:
   void clearChildren();
 
   void deactiveTask();
+  // für Tasks, die keine regelmäßige Callback Methode haben sondern einfach Klassen sind
+  // die von wem aufgerufen werden
+  void initializeTask(byte id);
   void initializeTask(byte id, NewTaskParameters params);
 
   unsigned long nextTaskTime = 0;
@@ -26,7 +29,7 @@ public:
   int (*callback)(TaskInterface& ctx, void* object) = nullptr;
   void* object;
 
-  bool isActive = false;
+  bool runInIntervals = false;
   bool oneTime = false;
 
 protected:
