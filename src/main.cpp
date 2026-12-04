@@ -95,7 +95,7 @@ void loadMenu()
   byte id = uniqueId();
   TaskInterface ctxMenu(id, interfaces, changeProgram);
   new (&currentProgram.menu) Menu(ctxMenu, io);
-  currentProgram.snake.initializeTask(id);
+  currentProgram.menu.initializeTask(id);
 }
 
 void changeProgram(PROGRAM newProgram)

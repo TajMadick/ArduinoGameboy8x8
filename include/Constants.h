@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Songs.h"
+
 #define BUZZER_PIN                  11
 
 #define JOYSTICK_X_PIN              0
@@ -20,3 +22,9 @@
 
 #define BUZZER_WARNING_FREQUENCY    100
 #define BUZZER_WARNING_DURATION     400
+
+#define MENU_ROWS                   3
+#define MENU_MIN_COL_MUSIC          -1
+#define MENU_MAX_COL_MUSIC          songCount
+#define MENU_GAMES                  1
+#define MENU_DIFFICULTIES           3
