@@ -5,6 +5,7 @@ Menu::Menu(TaskInterface ctx, IO io):
 {
   ctx.addChild({0, renderScreenWrapper, this});
   ctx.addChild({0, listenToJoystickWrapper, this});
+  ctx.addChild({0, listenToButtonWrapper, this});
 }
 
 Menu::~Menu()
@@ -19,28 +20,60 @@ bool Menu::isSomethingOnTileWrapper(Coords tile, void* object)
 
 bool Menu::isSomethingOnTile(Coords tile) 
 {
-  switch (currentSettingsCol)
+  switch (currentSettingsRow)
   {
   case 0:
-    switch (currentMusic)
+    if (displayMatrixForRow != currentSettingsRow || displayMatrixForCol != currentMusic)
     {
-    case -1:
-      return getPixel((byte*)pgm_read_word_near(play), tile);
-    case 0:
-      return getPixel((byte*)pgm_read_word_near(shuffle), tile);
-    default:
-      break;
+      if (currentMusic == -2)
+      {
+        memcpy_P(displayMatrix, mute, 8);
+      }
+      if (currentMusic == -1)
+      {
+        memcpy_P(displayMatrix, play, 8);
+      }
+      if (currentMusic == 0)
+      {
+        memcpy_P(displayMatrix, shuffle, 8);
+      }
+      if (currentMusic > 0)
+      {
+        // linke Ziffer in Buffer
+        memcpy_P(displayMatrix, numbers[(currentMusic / 10)], 8);
+        
+        byte rightNumber = currentMusic % 10;
+
+        for (int i = 0; i < 8; i++)
+        {
+          // Zeile i linker Ziffer um 4 nach links verschieben
+          displayMatrix[i] = displayMatrix[i] << 4;
+          // rechte Ziffer Zeile i aus Speicher holen
+          byte rightDigit_i = pgm_read_byte_near(&numbers[rightNumber][i]);
+          // Sicherheitshalber linken 4 Bits 0 setzen (sind normal eh schon 0)
+          rightDigit_i &= 0x0F;
+          // Zusammenfügen
+          displayMatrix[i] |= rightDigit_i;
+        }
+      }
+
+      displayMatrixForRow = 0;
+      displayMatrixForCol = currentMusic;
     }
-    break;
+
+    return getPixel(displayMatrix, tile);
     
   case 1:
-    return false;
-    break;
+    if (displayMatrixForRow != currentSettingsRow || displayMatrixForCol != currentDifficulty)
+    {
+      memcpy_P(displayMatrix, &difficulties[currentDifficulty], 8);
+    }
+
+    return getPixel(displayMatrix, tile);
    
   case 2:
     return false;
-    break;
- 
+    
   default:
     break;
   }
@@ -51,7 +84,7 @@ bool Menu::isSomethingOnTile(Coords tile)
 bool Menu::getPixel(byte matrix[8], Coords tile)
 {
   // 7 - tile.col, da das 7. Bit eigentlich die 0. col ist
-  return matrix[tile.row] && (1 << 7 - tile.col);
+  return matrix[tile.row] & (1 << (7 - tile.col));
 }
 
 int Menu::renderScreenWrapper(TaskInterface& ctx, void* object)
@@ -74,13 +107,53 @@ int Menu::listenToJoystickWrapper(TaskInterface& ctx, void* object)
 void Menu::listenToJoystick()
 {
   DIRECTION newDir = io.joystick->getDir();
-  if (newDir == UP && currentSettingsCol > 0) currentSettingsCol--;
-  else if (newDir == DOWN && currentSettingsCol + 1 < MENU_ROWS) currentSettingsCol++;
-  else if (newDir == LEFT && currentSettingsCol == 0 && currentMusic > MENU_MIN_COL_MUSIC) currentMusic--;
-  else if (newDir == LEFT && currentSettingsCol == 1 && currentGame > 0) currentGame--;
-  else if (newDir == LEFT && currentSettingsCol == 2 && currentDifficulty > 0) currentDifficulty--;
-  else if (newDir == RIGHT && currentSettingsCol == 0 && currentMusic < MENU_MAX_COL_MUSIC) currentMusic++;
-  else if (newDir == RIGHT && currentSettingsCol == 1 && currentGame + 1 < MENU_GAMES) currentGame++;
-  else if (newDir == RIGHT && currentSettingsCol == 2 && currentDifficulty + 1 < MENU_DIFFICULTIES) currentDifficulty;
+
+  if (newDir == NONE) return;
+  if (lastJoystickTrigger > millis() - MENU_JOYSTICK_DELAY) return;
+
+  // debug propse
+  if (newDir == RIGHT && currentSettingsRow == 1) 
+  {
+    currentDifficulty++;
+    lastJoystickTrigger = millis();
+    return;
+  }
+
+  if (newDir == UP && currentSettingsRow > 0) currentSettingsRow--;
+  else if (newDir == DOWN && currentSettingsRow + 1 < MENU_ROWS) currentSettingsRow++;
+  else if (newDir == LEFT && currentSettingsRow == 0 && currentMusic > MENU_MIN_COL_MUSIC) currentMusic--;
+  else if (newDir == LEFT && currentSettingsRow == 1 && currentDifficulty > 0) currentDifficulty--;
+  else if (newDir == LEFT && currentSettingsRow == 2 && currentGame > 0) currentGame--;
+  else if (newDir == RIGHT && currentSettingsRow == 0 && currentMusic < MENU_MAX_COL_MUSIC) currentMusic++;
+  else if (newDir == RIGHT && currentSettingsRow == 1 && currentDifficulty + 1 < MENU_DIFFICULTIES) currentDifficulty++;
+  else if (newDir == RIGHT && currentSettingsRow == 2 && currentGame + 1 < MENU_GAMES) currentGame++;
   else io.soundEffectPlayer->warningSound();
+
+  lastJoystickTrigger = millis();
+}
+
+int Menu::listenToButtonWrapper(TaskInterface& ctx, void* object)
+{
+  static_cast<Menu*>(object)->listenToButton(ctx);
+  return -1;
+}
+
+void Menu::listenToButton(TaskInterface& ctx)
+{
+  if (io.joystick->isPressed()) 
+  {
+    if (currentSettingsRow == 0) io.musicPlayer->LoadRecord(currentMusic);
+    if (currentSettingsRow == 2) 
+    {
+      switch (currentGame)
+      {
+      case 0:
+        ctx.changeProgram(SNAKE);
+        break;
+      
+      default:
+        break;
+      }
+    }
+  }
 }

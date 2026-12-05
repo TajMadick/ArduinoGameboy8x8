@@ -4,6 +4,8 @@
 
 #define BUZZER_PIN                  11
 
+#define BUTTON_PIN                  x
+
 #define JOYSTICK_X_PIN              0
 #define JOYSTICK_Y_PIN              1
 #define JOYSTICK_CLICK_PIN          2
@@ -24,7 +26,8 @@
 #define BUZZER_WARNING_DURATION     400
 
 #define MENU_ROWS                   3
-#define MENU_MIN_COL_MUSIC          -1
-#define MENU_MAX_COL_MUSIC          songCount
+#define MENU_MIN_COL_MUSIC          -2
+#define MENU_MAX_COL_MUSIC          allSongsCount
 #define MENU_GAMES                  1
 #define MENU_DIFFICULTIES           3
+#define MENU_JOYSTICK_DELAY         300

@@ -9,4 +9,5 @@ class Joystick
   public:
     Joystick();
     DIRECTION getDir();
+    bool isPressed();
 };

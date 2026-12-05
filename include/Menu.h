@@ -16,13 +16,20 @@ class Menu : public Task
     IO io;
     TaskInterface ctx;
 
-    // -1: Play, 0: Shuffle, 1: 1. Lied...
-    byte currentMusic = 0;
+    // -2: Mute, -1: Play, 0: Shuffle, 1: 1. Lied...
+    int currentMusic = -1;
+    // 0: Level 1, 1: Level 2, 2: Level 3
+    int currentDifficulty = 0;
     // 0: Snake
-    byte currentGame = 0;
-    byte currentDifficulty = 0;
+    int currentGame = 0;
 
-    byte currentSettingsCol = 0;
+    int currentSettingsRow = 0;
+
+    byte displayMatrix[8];
+    byte displayMatrixForRow = -1;
+    byte displayMatrixForCol = -2;
+
+    unsigned long lastJoystickTrigger = 0;
 
     void renderScreen();
     static int renderScreenWrapper(TaskInterface& ctx, void* object);
@@ -32,6 +39,9 @@ class Menu : public Task
 
     void listenToJoystick();
     static int listenToJoystickWrapper(TaskInterface& ctx, void* object);
+
+    void listenToButton(TaskInterface& ctx);
+    static int listenToButtonWrapper(TaskInterface& ctx, void* object);
 
     bool getPixel(byte matrix[8], Coords tile);
 

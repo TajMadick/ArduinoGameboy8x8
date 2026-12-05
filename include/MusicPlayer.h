@@ -15,6 +15,7 @@ class MusicPlayer : public Task
   private:
     struct SongTask {
       Song song;
+      int index;
       int currentNote;
     };
 
@@ -23,14 +24,17 @@ class MusicPlayer : public Task
       int durationMs;
     };
 
+    int seedForShuffle;
+
     SongTask currentSongTask;
+    int currentSongIndex;
     PlayableNote currentNote;
     TaskInterface ctx;
     IO io;
 
   public:
-    int songCount = songCount;
-    bool playing = false;
+    int songCount = allSongsCount;
+    bool playing = true;
     MUSIK_PLAYER_STATE state = EMPTY;
 
     MusicPlayer(TaskInterface ctx, IO io);
@@ -41,4 +45,6 @@ class MusicPlayer : public Task
 
     void LoadRecord(int songIndex);
     void StopSong();
+
+    int GetShuffledSong(int seed, int index, int totalSongs);
 };

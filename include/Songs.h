@@ -805,7 +805,7 @@ const int harry_potter[] PROGMEM = {
   // Hedwig's theme fromn the Harry Potter Movies
   // Socre from https://musescore.com/user/3811306/scores/4906610
   
-  REST, 2, NOTE_D4, 4,
+  NOTE_D4, 4,
   NOTE_G4, -4, NOTE_AS4, 8, NOTE_A4, 4,
   NOTE_G4, 2, NOTE_D5, 4,
   NOTE_C5, -2, 
@@ -1148,7 +1148,7 @@ const int cannon_in_d[] PROGMEM = {
   NOTE_FS4,8, NOTE_G4,8, NOTE_A4,2,  
 };
 
-const int songCount = 20;
+const int allSongsCount = 20;
 
 const Song songs[] = {
   {

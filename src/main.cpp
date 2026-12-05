@@ -130,9 +130,9 @@ void setup() {
   soundEffectObject.initializeTask(soundEffectId);
   io.soundEffectPlayer = &soundEffectObject;
 
-  io.musicPlayer->LoadRecord(16);
+  //io.musicPlayer->LoadRecord(16);
 
-  loadSnake();
+  loadMenu();
 }
 
 void loop() {

@@ -3,6 +3,7 @@
 Joystick::Joystick()
 {
   pinMode(JOYSTICK_CLICK_PIN, INPUT);
+  digitalWrite(JOYSTICK_CLICK_PIN, HIGH);
 }
 
 DIRECTION Joystick::getDir() {
@@ -29,4 +30,11 @@ DIRECTION Joystick::getDir() {
       return LEFT;
     }
   }
+}
+
+bool Joystick::isPressed()
+{
+  // wegen Pull Up Wiederstand Button auf LOW ist gedrückt
+  if (digitalRead(JOYSTICK_CLICK_PIN) == LOW) return true;
+  return false;
 }

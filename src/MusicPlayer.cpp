@@ -5,14 +5,65 @@ MusicPlayer::MusicPlayer(TaskInterface ctx, IO io): ctx(ctx), io(io)
   ctx.addChild({0, NextNoteInSongWrapper, this});
 }
 
+int MusicPlayer::GetShuffledSong(int seed, int index, int totalSongs)
+{
+  // wie viele bits braucht man um alle Songs darzustellen
+  byte bits = 0;
+  for (int t = totalSongs; t >= 1; bits++) t >>= 1;
+
+  // setzt die Bits die über das MSB rausgehen beim shuffle wieder auf 0
+  int bitmask = (1<<bits) - 1;
+
+  int unevenSeed = ((seed * 1664525 + 1013904223) | 1) & bitmask;
+
+  while(true)
+  {
+    for (int i = 0; i < 3; i++)
+    {
+      index ^= (seed >> (i * 3)) & bitmask;
+      index = (index * unevenSeed) & bitmask;     
+      index ^= (index >> (bits / 2));
+    }
+
+    if (index < totalSongs) return index;
+  }
+}
+
+// -2: Mute, -1: Play, 0: Shuffle, 1: 1. Lied...
 void MusicPlayer::LoadRecord(int songIndex)
 {
-  state = RECORD_LOADED;
-  playing = true;
-  currentSongTask =  {
-    songs[songIndex],
-    0,
-  };
+  if (songIndex == -2) 
+  {
+    state = EMPTY;
+  }
+  else if (songIndex == -1) 
+  {
+    state = PLAYLIST;
+    currentSongIndex = 0;
+    currentSongTask =  {
+      songs[0],
+      0,
+    };
+  }
+  else if (songIndex == 0) 
+  {
+    state = SHUFFLE;
+    seedForShuffle = analogRead(EMPTY_ANALOG);
+    currentSongIndex = 0;
+    currentSongTask = {
+      songs[GetShuffledSong(seedForShuffle, currentSongIndex, songCount)],
+      0
+    };
+  }
+  else 
+  {
+    state = RECORD_LOADED;
+    currentSongIndex = songIndex-1;
+    currentSongTask =  {
+      songs[songIndex-1],
+      0,
+    };
+  }
 }
 
 void MusicPlayer::StopSong()
@@ -36,7 +87,6 @@ int MusicPlayer::ResumeSongWrapper(TaskInterface& ctx, void* object)
 
 void MusicPlayer::ResumeSong(TaskInterface& ctx, void* object)
 {
-  if (state == EMPTY) return;
   playing = true;
   NextNoteInSongWrapper(ctx, object);
   /*
@@ -85,7 +135,22 @@ int MusicPlayer::NextNoteInSong()
 
   // ich bin so dumm hab das += 2 vergessen jetzt hab ich bugs gesucht wo keine waren so lange
   currentSongTask.currentNote += 2;
-  if (currentSongTask.currentNote >= song.notes * 2) currentSongTask.currentNote = 0;
+
+  if (currentSongTask.currentNote >= song.notes * 2) 
+  {
+    if (state == SHUFFLE) 
+    {
+      currentSongIndex = (currentSongIndex+1) % songCount;
+      currentSongTask.song = songs[GetShuffledSong(seedForShuffle, currentSongIndex, songCount)]; 
+    }
+    else if (state == PLAYLIST) 
+    {
+      currentSongIndex = (currentSongIndex+1) % songCount;
+      currentSongTask.song = songs[currentSongIndex]; 
+    }
+    
+    currentSongTask.currentNote = 0;
+  }
 
 
   return noteDuration;
