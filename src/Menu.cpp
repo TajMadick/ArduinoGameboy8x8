@@ -67,6 +67,8 @@ bool Menu::isSomethingOnTile(Coords tile)
     if (displayMatrixForRow != currentSettingsRow || displayMatrixForCol != currentDifficulty)
     {
       memcpy_P(displayMatrix, &difficulties[currentDifficulty], 8);
+      displayMatrixForRow = 1;
+      displayMatrixForCol = currentDifficulty;
     }
 
     return getPixel(displayMatrix, tile);
@@ -107,6 +109,7 @@ int Menu::listenToJoystickWrapper(TaskInterface& ctx, void* object)
 void Menu::listenToJoystick()
 {
   DIRECTION newDir = io.joystick->getDir();
+  Serial.println(newDir);
 
   if (newDir == NONE) return;
   if (lastJoystickTrigger > millis() - MENU_JOYSTICK_DELAY) return;
