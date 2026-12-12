@@ -4,7 +4,7 @@
 
 #include "Constants.h"
 #include "Types.h"
-#include "Task.h"
+#include "TaskGroup.h"
 #include "TaskInterface.h"
 
 // Do not Delete - I wiederholen - Do not Delete
@@ -14,7 +14,7 @@
 #include "Joystick.h"
 #include "SoundEffectPlayer.h"
 
-class Snake: public Task
+class Snake: public TaskGroup
 {
   private:
     Coords snakePieces[64] = { { 3, 3 }, { 3, 2 }, { 3, 1 } };
@@ -26,8 +26,6 @@ class Snake: public Task
     Task* moveTask = nullptr;
 
     IO io;
-
-    TaskInterface ctx;
     
     void move();
     static int moveWrapper(TaskInterface& ctx, void* object);
@@ -52,6 +50,6 @@ class Snake: public Task
     Coords calcNewTile(Coords oldTile, DIRECTION dir);
 
   public:
-    Snake(TaskInterface ctx, IO io);
+    Snake(Interfaces taskInterfaces, IO io);
     ~Snake();
 };

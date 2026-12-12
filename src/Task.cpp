@@ -1,25 +1,14 @@
 #include "Task.h"
 
-Task::Task(byte id, NewTaskParameters params)
-{
-  initializeTask(id, params);
-}
-
 Task::~Task()
 {
-  deactiveTask();
+  killTask();
 }
 
-void Task::deactiveTask()
+void Task::killTask()
 {
-  runInIntervals = false;
+  activeTask = false;
   clearChildren();
-}
-
-void Task::initializeTask(byte id)
-{
-  this->id = id;
-  runInIntervals = false;
 }
 
 void Task::initializeTask(byte id, NewTaskParameters params)
@@ -30,25 +19,49 @@ void Task::initializeTask(byte id, NewTaskParameters params)
   this->object = params.object;
   this->oneTime = params.oneTime;
   this->nextTaskTime = millis() + params.interval;
-  runInIntervals = true;
+  activeTask = true;
 }
 
 void Task::addChild(Task* child)
 {
+  // --- Debug ---
+  Serial.print("added Child ");
+  Serial.print(child->id);
+  Serial.print(" to Task ");
+  Serial.println(id);
+  // -------------
+
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
   {
-    if (!children[i]->runInIntervals) children[i] = child;
+    if (children[i] == nullptr) 
+    {
+      children[i] = child;
+    }
   }
 }
 
 void Task::clearChildren()
 {
+  // --- Debug ---
+  Serial.print("Clear Children from Task: ");
+  Serial.print(this->id);
+  Serial.print(" His Children: ");
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++) 
   {
-    if (children[i]->runInIntervals) 
+    Serial.print(this->children[i]->id);
+    Serial.print(" : ");
+    Serial.print(this->children[i]->activeTask);
+    Serial.print(", ");
+  }
+  Serial.println("");
+  // -------------
+
+  for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++) 
+  {
+    if (children[i] != nullptr) 
     {
-      children[i]->clearChildren();
-      children[i]->runInIntervals = false;
+      children[i]->killTask();
+      children[i] = nullptr;
     }
   }
 }

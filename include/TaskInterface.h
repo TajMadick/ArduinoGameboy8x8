@@ -13,7 +13,7 @@ struct Interfaces {
   Task* (*addRootTask)(
     NewTaskParameters params
   );
-  void (*deleteTask)(
+  bool (*deleteTask)(
     byte id
   );
 };

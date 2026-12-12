@@ -8,18 +8,13 @@
 
 class Task {
 public:
-  Task() = default;
-  Task(byte id, NewTaskParameters params);
   ~Task();
 
-  void addChild(Task* child);
-  void clearChildren();
-
-  void deactiveTask();
-  // für Tasks, die keine regelmäßige Callback Methode haben sondern einfach Klassen sind
-  // die von wem aufgerufen werden
-  void initializeTask(byte id);
   void initializeTask(byte id, NewTaskParameters params);
+
+  void killTask();
+  void addChild(Task* id);
+  void clearChildren();
 
   unsigned long nextTaskTime = 0;
   int interval = 0;
@@ -29,9 +24,9 @@ public:
   int (*callback)(TaskInterface& ctx, void* object) = nullptr;
   void* object;
 
-  bool runInIntervals = false;
+  bool activeTask = false;
   bool oneTime = false;
 
 protected:
-  Task* children[MAX_TASK_CHILDREN_TASKS];
+  Task* children[MAX_TASK_CHILDREN_TASKS] = { nullptr };
 };

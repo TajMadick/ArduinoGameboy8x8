@@ -1,7 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
-#include "Task.h"
+#include "TaskGroup.h"
 #include "Sprites.h"
 
 // DO NOT DELETE
@@ -10,11 +10,10 @@
 #include "MusicPlayer.h"
 #include "SoundEffectPlayer.h"
 
-class Menu : public Task
+class Menu : public TaskGroup
 {
   private:
     IO io;
-    TaskInterface ctx;
 
     // -2: Mute, -1: Play, 0: Shuffle, 1: 1. Lied...
     int currentMusic = -1;
@@ -46,6 +45,6 @@ class Menu : public Task
     bool getPixel(byte matrix[8], Coords tile);
 
   public:
-    Menu(TaskInterface ctx, IO io);
+    Menu(Interfaces taskInterfaces, IO io);
     ~Menu();
 };

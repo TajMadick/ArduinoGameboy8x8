@@ -1,15 +1,16 @@
 #include "Menu.h"
 
-Menu::Menu(TaskInterface ctx, IO io): 
-  io(io), ctx(ctx)
+Menu::Menu(Interfaces taskInterfaces, IO io): 
+  TaskGroup(taskInterfaces, TG_TPYE::MENU), io(io)
 {
-  ctx.addChild({0, renderScreenWrapper, this});
-  ctx.addChild({0, listenToJoystickWrapper, this});
-  ctx.addChild({0, listenToButtonWrapper, this});
+  addChild({0, renderScreenWrapper, this});
+  addChild({0, listenToJoystickWrapper, this});
+  addChild({0, listenToButtonWrapper, this});
 }
 
 Menu::~Menu()
 {
+  Serial.println("DestructMenu");
   clearChildren();
 }
 
@@ -109,7 +110,6 @@ int Menu::listenToJoystickWrapper(TaskInterface& ctx, void* object)
 void Menu::listenToJoystick()
 {
   DIRECTION newDir = io.joystick->getDir();
-  Serial.println(newDir);
 
   if (newDir == NONE) return;
   if (lastJoystickTrigger > millis() - MENU_JOYSTICK_DELAY) return;
@@ -130,7 +130,6 @@ void Menu::listenToJoystick()
   else if (newDir == RIGHT && currentSettingsRow == 0 && currentMusic < MENU_MAX_COL_MUSIC) currentMusic++;
   else if (newDir == RIGHT && currentSettingsRow == 1 && currentDifficulty + 1 < MENU_DIFFICULTIES) currentDifficulty++;
   else if (newDir == RIGHT && currentSettingsRow == 2 && currentGame + 1 < MENU_GAMES) currentGame++;
-  else io.soundEffectPlayer->warningSound();
 
   lastJoystickTrigger = millis();
 }

@@ -21,7 +21,8 @@ void Buzzer::BuzzerNoTone()
 }
 
 // Vielleicht noch Tokens einbauen mit ID und Buffer
-void Buzzer::BuzzerPlayTone(TaskInterface& ctx, unsigned int frequency, unsigned long duration, BuzzerPriority prio)
+void Buzzer::BuzzerPlayTone(Task* (*addRootTask)(NewTaskParameters params), 
+  unsigned int frequency, unsigned long duration, BuzzerPriority prio)
 {
   if (prio >= tonePrio || millis() > toneTill)
   {
@@ -35,6 +36,6 @@ void Buzzer::BuzzerPlayTone(TaskInterface& ctx, unsigned int frequency, unsigned
 
     // als RootTask eintragen, da dieser nicht gestoppt werden soll, wenn ein
     // Programm beendet wird
-    ctx.addRootTask({duration, BuzzerNoToneWrapper, this, true});
+    addRootTask({duration, BuzzerNoToneWrapper, this, true});
   }
 }

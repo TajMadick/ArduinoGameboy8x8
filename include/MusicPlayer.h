@@ -4,13 +4,13 @@
 
 #include "Songs.h"
 #include "TaskInterface.h"
-#include "Task.h"
+#include "TaskGroup.h"
 #include "Constants.h"
 
 // in IO drinnen - DO NOT DELETE -
 #include "Buzzer.h"
 
-class MusicPlayer : public Task
+class MusicPlayer : public TaskGroup
 {
   private:
     struct SongTask {
@@ -29,18 +29,19 @@ class MusicPlayer : public Task
     SongTask currentSongTask;
     int currentSongIndex;
     PlayableNote currentNote;
-    TaskInterface ctx;
     IO io;
+
+    int NextNoteInSong();
+    void ResumeSong(TaskInterface& ctx, void* object);
 
   public:
     int songCount = allSongsCount;
     bool playing = true;
     MUSIK_PLAYER_STATE state = EMPTY;
 
-    MusicPlayer(TaskInterface ctx, IO io);
+    MusicPlayer(Interfaces taskInterfaces, IO io);
+
     static int NextNoteInSongWrapper(TaskInterface& ctx, void* object);
-    int NextNoteInSong();
-    void ResumeSong(TaskInterface& ctx, void* object);
     static int ResumeSongWrapper(TaskInterface& ctx, void* object);
 
     void LoadRecord(int songIndex);

@@ -1,20 +1,20 @@
 #include "Snake.h"
 
-Snake::Snake(TaskInterface ctx, IO io): 
-  io(io), ctx(ctx)
+Snake::Snake(Interfaces taskInterfaces, IO io): 
+  TaskGroup(taskInterfaces, TG_TPYE::SNAKE), io(io)
 {
   randomSeed(analogRead(EMPTY_ANALOG));
   spawnNewApple(appleTile);
 
-  ctx.addChild({0, renderScreenWrapper, this});
-  ctx.addChild({SCREEN_BLINKING_INTERVAL, blinkPixelWrapper, this});
-  ctx.addChild({0, changeDirWrapper, this});
-  moveTask = ctx.addChild({SNAKE_MOVING_INTERVAL, moveWrapper, this});
+  addChild({0, renderScreenWrapper, this});
+  addChild({SCREEN_BLINKING_INTERVAL, blinkPixelWrapper, this});
+  addChild({0, changeDirWrapper, this});
+  moveTask = addChild({SNAKE_MOVING_INTERVAL, moveWrapper, this});
 }
 
 Snake::~Snake()
 {
-  clearChildren();
+  killTask();
 }
 
 int Snake::moveWrapper(TaskInterface& ctx, void* object) 
@@ -70,11 +70,11 @@ void Snake::changeGameState(SNAKE_GAME_STATE newState)
   switch (newState)
   {
   case PLAYING: 
-    moveTask = ctx.addChild({SNAKE_MOVING_INTERVAL, moveWrapper, this});
+    moveTask = addChild({SNAKE_MOVING_INTERVAL, moveWrapper, this});
     break;
   case DEAD:
     if (moveTask)
-      ctx.deleteTask(moveTask->id);
+      deleteChild(moveTask->id);
     break;
   default:
     break;

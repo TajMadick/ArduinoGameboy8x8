@@ -1,10 +1,13 @@
 #include "MusicPlayer.h"
 
-MusicPlayer::MusicPlayer(TaskInterface ctx, IO io): ctx(ctx), io(io) 
+MusicPlayer::MusicPlayer(Interfaces taskInterfaces, IO io): 
+  TaskGroup(taskInterfaces, TG_TPYE::MUSICPLAYER), io(io) 
 {
-  ctx.addChild({0, NextNoteInSongWrapper, this});
+  addChild({0, NextNoteInSongWrapper, this});
 }
 
+// das is so giggity shit hab ich mir von KI helfen lassen Prinzip nennt sicher aber
+// Format-Preserving Encryption -> es können nur gleiche Inputs zu gleichen Outputs führen
 int MusicPlayer::GetShuffledSong(int seed, int index, int totalSongs)
 {
   // wie viele bits braucht man um alle Songs darzustellen
@@ -74,8 +77,13 @@ void MusicPlayer::StopSong()
 int MusicPlayer::NextNoteInSongWrapper(TaskInterface& ctx, void* object)
 {
   MusicPlayer* self = static_cast<MusicPlayer*>(object);
+
+  // wenn music nicht activ ist
+  if (self->state == EMPTY || !self->playing) return 0;
+
   int pause = self->NextNoteInSong();
-  ctx.addChild({(int)(pause*0.9), Buzzer::BuzzerNoToneWrapper, self->io.buzzer, true});
+  // RootTask damit Ton auch stoppt wenn MusicPlayer beendet wird
+  ctx.addRootTask({(int)(pause*0.9), Buzzer::BuzzerNoToneWrapper, self->io.buzzer, true});
   return pause;
 }
 
@@ -103,9 +111,6 @@ void MusicPlayer::ResumeSong(TaskInterface& ctx, void* object)
 
 int MusicPlayer::NextNoteInSong()
 {
-  // wenn music nicht activ ist
-  if (state == EMPTY || !playing) return 0;
-
   int divider = 0;
   int noteDuration = 0;
 
@@ -130,7 +135,8 @@ int MusicPlayer::NextNoteInSong()
   }
   else { 
     // we only play the note for 90% of the duration, leaving 10% as a pause
-    io.buzzer->BuzzerPlayTone(ctx, pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9, Music);
+    io.buzzer->BuzzerPlayTone(taskInterfaces.addRootTask, 
+      pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9, Music);
   }
 
   // ich bin so dumm hab das += 2 vergessen jetzt hab ich bugs gesucht wo keine waren so lange
