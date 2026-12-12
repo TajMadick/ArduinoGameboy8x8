@@ -112,13 +112,13 @@ void Menu::listenToJoystick()
   DIRECTION newDir = io.joystick->getDir();
 
   if (newDir == NONE) return;
-  if (lastJoystickTrigger > millis() - MENU_JOYSTICK_DELAY) return;
+  if (!io.joystick->joystickAllowed(MENU_JOYSTICK_DELAY)) return;
 
   // debug propse
   if (newDir == RIGHT && currentSettingsRow == 1) 
   {
     currentDifficulty++;
-    lastJoystickTrigger = millis();
+    io.joystick->setJoystick();
     return;
   }
 
@@ -131,7 +131,7 @@ void Menu::listenToJoystick()
   else if (newDir == RIGHT && currentSettingsRow == 1 && currentDifficulty + 1 < MENU_DIFFICULTIES) currentDifficulty++;
   else if (newDir == RIGHT && currentSettingsRow == 2 && currentGame + 1 < MENU_GAMES) currentGame++;
 
-  lastJoystickTrigger = millis();
+  io.joystick->setJoystick();
 }
 
 int Menu::listenToButtonWrapper(TaskInterface& ctx, void* object)
@@ -142,8 +142,12 @@ int Menu::listenToButtonWrapper(TaskInterface& ctx, void* object)
 
 void Menu::listenToButton(TaskInterface& ctx)
 {
+  if (!io.joystick->joystickButtonAllowed(MENU_JOYSTICK_BUTTON_DELAY)) return;
+
   if (io.joystick->isPressed()) 
   {
+    io.joystick->setJoystickButton();
+
     if (currentSettingsRow == 0) io.musicPlayer->LoadRecord(currentMusic);
     if (currentSettingsRow == 2) 
     {

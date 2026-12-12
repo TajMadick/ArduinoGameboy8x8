@@ -85,3 +85,11 @@ void Screen::stopBlinkingPixel(Coords tile)
 {
   setPixelBitMatrix(blinking, tile, 0);
 }
+
+void Screen::stopBlinkingAllPixel()
+{
+  for (byte i = 0; i < 8; i++)
+  {
+    blinking[i] = 0;
+  }
+}

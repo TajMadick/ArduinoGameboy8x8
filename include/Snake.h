@@ -42,6 +42,9 @@ class Snake: public TaskGroup
     bool isSomethingOnTile(Coords tile);
     static bool isSomethingOnTileWrapper(Coords tile, void* object);
 
+    void listenToButton(TaskInterface& ctx);
+    static int listenToButtonWrapper(TaskInterface& ctx, void* object);
+
     void changeGameState(SNAKE_GAME_STATE newState);
     bool isSnakePieceOnTile(Coords tile);
     bool isAppleOnTile(Coords tile);

@@ -35,6 +35,31 @@ DIRECTION Joystick::getDir() {
 bool Joystick::isPressed()
 {
   // wegen Pull Up Wiederstand Button auf LOW ist gedrückt
-  if (digitalRead(JOYSTICK_CLICK_PIN) == LOW) return true;
+  if (digitalRead(JOYSTICK_CLICK_PIN) == LOW)
+  {
+    return true;
+  }
+  return false;
+}
+
+void Joystick::setJoystick()
+{
+  lastJoystickRegister = millis();
+}
+
+void Joystick::setJoystickButton()
+{
+  lastJoystickButtonRegister = millis();
+}
+
+bool Joystick::joystickAllowed(int delay)
+{
+  if (lastJoystickRegister + delay <= millis()) return true;
+  return false;
+}
+
+bool Joystick::joystickButtonAllowed(int delay)
+{
+  if (lastJoystickButtonRegister + delay <= millis()) return true;
   return false;
 }

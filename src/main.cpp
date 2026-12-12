@@ -137,6 +137,8 @@ void loadSoundEffectPlayer()
 
 void destructProgram()
 {
+  io.screen->stopBlinkingAllPixel();
+
   switch (currentProgramType)
   {
   case MENU:

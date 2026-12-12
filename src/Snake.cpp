@@ -74,10 +74,28 @@ void Snake::changeGameState(SNAKE_GAME_STATE newState)
     break;
   case DEAD:
     if (moveTask)
+    {
       deleteChild(moveTask->id);
+    }
+
+    addChild({0, listenToButtonWrapper, this});
     break;
   default:
     break;
+  }
+}
+
+int Snake::listenToButtonWrapper(TaskInterface& ctx, void* object)
+{
+  static_cast<Snake*>(object)->listenToButton(ctx);
+  return -1;
+}
+
+void Snake::listenToButton(TaskInterface& ctx)
+{
+  if (io.joystick->isPressed()) 
+  {
+    ctx.changeProgram(MENU);
   }
 }
 

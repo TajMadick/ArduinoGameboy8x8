@@ -23,4 +23,5 @@ class Screen
     void drawScreen(bool (*isSomethingOnTileWrapper)(Coords, void*), void* object);
     void startBlinkingPixel(Coords tile);
     void stopBlinkingPixel(Coords tile);
+    void stopBlinkingAllPixel();
 };

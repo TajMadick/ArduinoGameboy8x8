@@ -28,8 +28,6 @@ class Menu : public TaskGroup
     byte displayMatrixForRow = -1;
     byte displayMatrixForCol = -2;
 
-    unsigned long lastJoystickTrigger = 0;
-
     void renderScreen();
     static int renderScreenWrapper(TaskInterface& ctx, void* object);
 

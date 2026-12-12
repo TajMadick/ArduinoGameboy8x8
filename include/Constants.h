@@ -31,3 +31,4 @@
 #define MENU_GAMES                  1
 #define MENU_DIFFICULTIES           3
 #define MENU_JOYSTICK_DELAY         300
+#define MENU_JOYSTICK_BUTTON_DELAY  300
