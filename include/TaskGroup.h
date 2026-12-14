@@ -23,7 +23,7 @@ public:
   TG_TPYE type;
 
   // Inoffizial destructor -> bei Programm change muss diese Methode aufgerufen werden
-  void killTask();
+  void killTaskGroup();
 
 protected:
   // id's of child Tasks

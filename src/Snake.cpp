@@ -1,20 +1,36 @@
 #include "Snake.h"
 
-Snake::Snake(Interfaces taskInterfaces, IO io): 
+Snake::Snake(Interfaces taskInterfaces, IO io, int difficulty): 
   TaskGroup(taskInterfaces, TG_TPYE::SNAKE), io(io)
 {
   randomSeed(analogRead(EMPTY_ANALOG));
   spawnNewApple(appleTile);
 
+  switch (difficulty)
+  {
+  case 1:
+    movingInterval = SNAKE_MOVING_INTERVAL_EASY;
+    break;
+  case 2:
+    movingInterval = SNAKE_MOVING_INTERVAL_MID;
+    break;
+  case 3:
+    movingInterval = SNAKE_MOVING_INTERVAL_HARD;
+    break;
+  
+  default:
+    break;
+  }
+
   addChild({0, renderScreenWrapper, this});
   addChild({SCREEN_BLINKING_INTERVAL, blinkPixelWrapper, this});
   addChild({0, changeDirWrapper, this});
-  moveTask = addChild({SNAKE_MOVING_INTERVAL, moveWrapper, this});
+  moveTask = addChild({movingInterval, moveWrapper, this});
 }
 
 Snake::~Snake()
 {
-  killTask();
+  killTaskGroup();
 }
 
 int Snake::moveWrapper(TaskInterface& ctx, void* object) 
@@ -70,7 +86,7 @@ void Snake::changeGameState(SNAKE_GAME_STATE newState)
   switch (newState)
   {
   case PLAYING: 
-    moveTask = addChild({SNAKE_MOVING_INTERVAL, moveWrapper, this});
+    moveTask = addChild({movingInterval, moveWrapper, this});
     break;
   case DEAD:
     if (moveTask)

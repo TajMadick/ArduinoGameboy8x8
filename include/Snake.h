@@ -24,6 +24,7 @@ class Snake: public TaskGroup
     DIRECTION nextDir = NONE;
     SNAKE_GAME_STATE gameState = PLAYING;
     Task* moveTask = nullptr;
+    int movingInterval;
 
     IO io;
     
@@ -53,6 +54,6 @@ class Snake: public TaskGroup
     Coords calcNewTile(Coords oldTile, DIRECTION dir);
 
   public:
-    Snake(Interfaces taskInterfaces, IO io);
+    Snake(Interfaces taskInterfaces, IO io, int difficulty);
     ~Snake();
 };

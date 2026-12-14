@@ -4,7 +4,7 @@ TaskGroup::TaskGroup(Interfaces taskInterfaces, TG_TPYE type):
   taskInterfaces(taskInterfaces), type(type)
 {}
 
-void TaskGroup::killTask()
+void TaskGroup::killTaskGroup()
 {
   clearChildren();
 }
