@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include "Debug.h"
 #include "Types.h"
 
 class Task;
@@ -16,6 +17,9 @@ struct Interfaces {
   bool (*deleteTask)(
     byte id
   );
+  void (*changeProgram)(
+    PROGRAM newProgram, int difficulty
+  );
 };
 
 class TaskInterface 
@@ -23,18 +27,16 @@ class TaskInterface
 private:
   Interfaces interfaces;
   byte ID_OfThisTask;
-  void (*changeProgramInterface)(PROGRAM newProgram);
 
 public:
   TaskInterface(
     byte id, 
-    Interfaces interfaces,
-    void (*changeProgram)(PROGRAM newProgram)
+    Interfaces interfaces
   );
   
   Task* addChild(NewTaskParameters params);
   Task* addRootTask(NewTaskParameters params);
-  void changeProgram(PROGRAM newProgram);
+  void changeProgram(PROGRAM newProgram, int difficulty = 1);
   void deleteSelf();
   void deleteTask(byte id);
 };

@@ -19,11 +19,11 @@ Task* TaskGroup::addChild(NewTaskParameters params)
       children[i] = child;
 
       // --- Debug ---
-      Serial.print("added Child ");
-      Serial.print(child->id);
-      Serial.print(" to TaskGroup ");
+      DEBUG_PRINT("added Child ");
+      DEBUG_PRINT(child->id);
+      DEBUG_PRINT(" to TaskGroup ");
       printTaskGroupType();
-      Serial.println();
+      DEBUG_PRINTLN();
       // -------------
 
       return child;
@@ -37,16 +37,16 @@ void TaskGroup::printTaskGroupType()
   switch (type)
   {
   case TG_TPYE::MUSICPLAYER:
-    Serial.print("MusicPlayer");
+    DEBUG_PRINT("MusicPlayer");
     break;
   case TG_TPYE::SOUNDEFFECTPLAYER:
-    Serial.print("SoundEffectPlayer");
+    DEBUG_PRINT("SoundEffectPlayer");
     break;
   case TG_TPYE::MENU:
-    Serial.print("Menu");
+    DEBUG_PRINT("Menu");
     break;
   case TG_TPYE::SNAKE:
-    Serial.print("Snake");
+    DEBUG_PRINT("Snake");
     break;
   default:
     break;
@@ -57,7 +57,7 @@ void TaskGroup::deleteChild(byte id)
 {
   if (!taskInterfaces.deleteTask(id))
   {
-    Serial.println("Task wurde nicht aus globaler Taskliste gelöscht.");
+    DEBUG_PRINTLN("Task wurde nicht aus globaler Taskliste gelöscht.");
   }
 
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
@@ -69,7 +69,7 @@ void TaskGroup::deleteChild(byte id)
     }
   }
 
-  Serial.println("Task wurde nicht aus TaskGroup Taskliste gelöscht.");
+  DEBUG_PRINTLN("Task wurde nicht aus TaskGroup Taskliste gelöscht.");
 }
 
 void TaskGroup::clearChildren()

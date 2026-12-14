@@ -25,10 +25,10 @@ void Task::initializeTask(byte id, NewTaskParameters params)
 void Task::addChild(Task* child)
 {
   // --- Debug ---
-  Serial.print("added Child ");
-  Serial.print(child->id);
-  Serial.print(" to Task ");
-  Serial.println(id);
+  DEBUG_PRINT("added Child ");
+  DEBUG_PRINT(child->id);
+  DEBUG_PRINT(" to Task ");
+  DEBUG_PRINTLN(id);
   // -------------
 
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
@@ -43,17 +43,17 @@ void Task::addChild(Task* child)
 void Task::clearChildren()
 {
   // --- Debug ---
-  Serial.print("Clear Children from Task: ");
-  Serial.print(this->id);
-  Serial.print(" His Children: ");
+  DEBUG_PRINT("Clear Children from Task: ");
+  DEBUG_PRINT(this->id);
+  DEBUG_PRINT(" His Children: ");
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++) 
   {
-    Serial.print(this->children[i]->id);
-    Serial.print(" : ");
-    Serial.print(this->children[i]->activeTask);
-    Serial.print(", ");
+    DEBUG_PRINT(this->children[i]->id);
+    DEBUG_PRINT(" : ");
+    DEBUG_PRINT(this->children[i]->activeTask);
+    DEBUG_PRINT(", ");
   }
-  Serial.println("");
+  DEBUG_PRINTLN("");
   // -------------
 
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++) 

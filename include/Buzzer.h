@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include "Debug.h"
 #include "Constants.h"
 #include "Types.h"
 #include "TaskInterface.h"

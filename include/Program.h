@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include "Debug.h"
 #include "Snake.h"
 #include "Menu.h"
 

@@ -10,7 +10,7 @@ Menu::Menu(Interfaces taskInterfaces, IO io):
 
 Menu::~Menu()
 {
-  Serial.println("DestructMenu");
+  DEBUG_PRINTLN("DestructMenu");
   clearChildren();
 }
 
@@ -154,7 +154,7 @@ void Menu::listenToButton(TaskInterface& ctx)
       switch (currentGame)
       {
       case 0:
-        ctx.changeProgram(SNAKE);
+        ctx.changeProgram(SNAKE, currentDifficulty);
         break;
       
       default:

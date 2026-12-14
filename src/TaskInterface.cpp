@@ -2,10 +2,8 @@
 
 TaskInterface::TaskInterface(
   byte id, 
-  Interfaces interfaces,
-  void (*changeProgram)(PROGRAM newProgram)
-  ): interfaces(interfaces), ID_OfThisTask(id), 
-  changeProgramInterface(changeProgram)
+  Interfaces interfaces
+  ): interfaces(interfaces), ID_OfThisTask(id)
 { }
 
 Task* TaskInterface::addChild(NewTaskParameters params)
@@ -18,9 +16,9 @@ Task* TaskInterface::addRootTask(NewTaskParameters params)
   return interfaces.addRootTask(params);
 }
 
-void TaskInterface::changeProgram(PROGRAM newProgram)
+void TaskInterface::changeProgram(PROGRAM newProgram, int difficulty = 1)
 {
-  changeProgramInterface(newProgram);
+  interfaces.changeProgram(newProgram, difficulty);
 }
 
 void TaskInterface::deleteSelf()

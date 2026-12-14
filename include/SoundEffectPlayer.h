@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include "Debug.h"
 #include "TaskInterface.h"
 #include "TaskGroup.h"
 #include "MusicPlayer.h"

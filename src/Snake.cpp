@@ -8,17 +8,18 @@ Snake::Snake(Interfaces taskInterfaces, IO io, int difficulty):
 
   switch (difficulty)
   {
-  case 1:
+  case 0:
     movingInterval = SNAKE_MOVING_INTERVAL_EASY;
     break;
-  case 2:
+  case 1:
     movingInterval = SNAKE_MOVING_INTERVAL_MID;
     break;
-  case 3:
+  case 2:
     movingInterval = SNAKE_MOVING_INTERVAL_HARD;
     break;
-  
   default:
+    DEBUG_PRINTLN("Falsche Schwierigkeit an Snake gegeben");
+    movingInterval = SNAKE_MOVING_INTERVAL_MID;
     break;
   }
 
@@ -197,10 +198,10 @@ void Snake::changeDir()
       (currentDir == DOWN && dir == UP)) return;
 
   switch (dir) {
-    case 0: Serial.println("UP"); break;
-    case 1: Serial.println("LEFT"); break;
-    case 2: Serial.println("RIGHT"); break;
-    case 3: Serial.println("DOWN"); break;
+    case 0: DEBUG_PRINTLN("UP"); break;
+    case 1: DEBUG_PRINTLN("LEFT"); break;
+    case 2: DEBUG_PRINTLN("RIGHT"); break;
+    case 3: DEBUG_PRINTLN("DOWN"); break;
     case 4: break;
   }
 

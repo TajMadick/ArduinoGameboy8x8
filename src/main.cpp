@@ -24,19 +24,19 @@ IO io = {&screen, &joystick, &buzzer, nullptr, nullptr};
 
 void printTasks()
 {
-  Serial.println("------Tasks-------");
+  DEBUG_PRINTLN("------Tasks-------");
   for (int i = 0; i < MAX_TASKS; i++)
   {
-    Serial.print(tasks[i].id);
-    Serial.print(": ");
-    Serial.print(tasks[i].activeTask);
-    Serial.print(" ");
-    Serial.print(tasks[i].oneTime);
-    Serial.print(" ");
-    Serial.print(tasks[i].interval);
-    Serial.println("");
+    DEBUG_PRINT(tasks[i].id);
+    DEBUG_PRINT(": ");
+    DEBUG_PRINT(tasks[i].activeTask);
+    DEBUG_PRINT(" ");
+    DEBUG_PRINT(tasks[i].oneTime);
+    DEBUG_PRINT(" ");
+    DEBUG_PRINT(tasks[i].interval);
+    DEBUG_PRINTLN("");
   }
-  Serial.println("------------------");
+  DEBUG_PRINTLN("------------------");
 }
 
 byte uniqueId()
@@ -102,26 +102,27 @@ bool deleteTask(byte id)
   return false;
 }
 
-Interfaces interfaces = {addTaskToParent, addTask, deleteTask};
 
-void changeProgram(PROGRAM newProgram);
-void loadSnake()
+void changeProgram(PROGRAM newProgram, int difficulty = 1);
+Interfaces interfaces = {addTaskToParent, addTask, deleteTask, changeProgram};
+
+void loadSnake(int difficulty)
 {
-  Serial.println("loadSnake");
-  new (&currentProgram.snake) Snake(interfaces, io);
+  DEBUG_PRINTLN("loadSnake");
+  new (&currentProgram.snake) Snake(interfaces, io, difficulty);
   currentProgramType = SNAKE;
 }
 
 void loadMenu()
 {
-  Serial.println("loadMenu");
+  DEBUG_PRINTLN("loadMenu");
   new (&currentProgram.menu) Menu(interfaces, io);
   currentProgramType = MENU;
 }
 
 void loadMusicPlayer()
 {
-  Serial.println("loadMusicPlayer");
+  DEBUG_PRINTLN("loadMusicPlayer");
   // static damit object nach Scope nicht gelöscht wird
   static MusicPlayer musicObject(interfaces, io);
   io.musicPlayer = &musicObject;
@@ -130,7 +131,7 @@ void loadMusicPlayer()
 // SoundEffectPlayer darf erst nach MusicPlayer geladen werden !!!
 void loadSoundEffectPlayer()
 {
-  Serial.println("loadSoundEffectPlayer");
+  DEBUG_PRINTLN("loadSoundEffectPlayer");
   static SoundEffectPlayer soundEffectObject(interfaces, io, io.musicPlayer);
   io.soundEffectPlayer = &soundEffectObject;
 }
@@ -154,7 +155,7 @@ void destructProgram()
   }
 }
 
-void changeProgram(PROGRAM newProgram)
+void changeProgram(PROGRAM newProgram, int difficulty = 1)
 {
   printTasks();
   destructProgram();
@@ -166,7 +167,7 @@ void changeProgram(PROGRAM newProgram)
     loadMenu();
     break;
   case SNAKE:
-    loadSnake();
+    loadSnake(difficulty);
     break;
   default:
     break;
@@ -177,12 +178,12 @@ void changeProgram(PROGRAM newProgram)
 
 
 void setup() {
-  Serial.begin(9600);
+  DEBUG_BEGIN(9600);
 
   printTasks();
 
   byte musicId = uniqueId();
-  TaskInterface ctxMusic(musicId, interfaces, changeProgram); 
+  TaskInterface ctxMusic(musicId, interfaces); 
   
   loadMusicPlayer();
   loadSoundEffectPlayer();
@@ -197,7 +198,7 @@ void loop() {
   {
     if (tasks[i].activeTask && millis() >= tasks[i].nextTaskTime)
     {
-      TaskInterface ctx(tasks[i].id, interfaces, changeProgram);
+      TaskInterface ctx(tasks[i].id, interfaces);
 
       int newInterval = tasks[i].callback(ctx, tasks[i].object); 
 
