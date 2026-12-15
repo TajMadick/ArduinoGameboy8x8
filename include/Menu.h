@@ -16,10 +16,10 @@ class Menu : public TaskGroup
   private:
     IO io;
 
-    // -2: Mute, -1: Play, 0: Shuffle, 1: 1. Lied...
+    // -2: Mute | -1: Play | 0: Shuffle | 1: 1. Lied...
     int currentMusic = -1;
-    // 0: Level 1, 1: Level 2, 2: Level 3
-    int currentDifficulty = 0;
+    // 0: Level 1 | 1: Level 2 | 2: Level 3
+    int currentDifficulty = 1;
     // 0: Snake
     int currentGame = 0;
 

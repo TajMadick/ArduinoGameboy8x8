@@ -18,6 +18,28 @@ enum DIRECTION {
     NONE
 };
 
+enum SNAKE_GAME_STATE {
+    NOT_PLAYING,
+    PLAYING
+};
+
+enum MUSIK_PLAYER_STATE {
+    RECORD_LOADED,
+    EMPTY,
+    SHUFFLE,
+    PLAYLIST
+};
+
+enum PROGRAM {
+    MENU = 0,
+    SNAKE = 1,
+};
+
+enum BuzzerPriority {
+    None = 0,
+    Music = 1,
+    Sound = 2,
+};
 struct Coords {
     int row;
     int col;
@@ -55,23 +77,6 @@ struct Interfaces {
   );
 };
 
-enum SNAKE_GAME_STATE {
-    NOT_PLAYING,
-    PLAYING
-};
-
-enum MUSIK_PLAYER_STATE {
-    RECORD_LOADED,
-    EMPTY,
-    SHUFFLE,
-    PLAYLIST
-};
-
-enum PROGRAM {
-    MENU = 0,
-    SNAKE = 1,
-};
-
 struct IO {
     Screen* screen;
     Joystick* joystick;
@@ -79,9 +84,3 @@ struct IO {
     SoundEffectPlayer* soundEffectPlayer;
     MusicPlayer* musicPlayer;
 };  
-
-enum BuzzerPriority {
-    None = 0,
-    Music = 1,
-    Sound = 2,
-};
