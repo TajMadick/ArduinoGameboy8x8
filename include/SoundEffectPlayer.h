@@ -18,4 +18,5 @@ class SoundEffectPlayer : public TaskGroup
   public: 
     SoundEffectPlayer(Interfaces taskInterfaces, IO io, MusicPlayer* musicPlayer);
     void warningSound();
+    void successSound();
 };

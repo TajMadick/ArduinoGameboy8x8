@@ -52,7 +52,7 @@ void Snake::move()
 
   if (newHeadTile.col < 0 || newHeadTile.col > 7 || newHeadTile.row < 0 || newHeadTile.row > 7) {
     io.soundEffectPlayer->warningSound();
-    changeGameState(DEAD);
+    changeGameState(NOT_PLAYING);
     return;
   }
 
@@ -60,7 +60,7 @@ void Snake::move()
   for (int i = 0; i < snakeLength-1; i++) {
     if (newHeadTile.row == snakePieces[i].row && newHeadTile.col == snakePieces[i].col) {
       io.soundEffectPlayer->warningSound();
-      changeGameState(DEAD);
+      changeGameState(NOT_PLAYING);
       return;
     }
   }
@@ -76,6 +76,15 @@ void Snake::move()
     snakePieces[snakeLength] = lastSnakePiece;
     snakeLength++;
     io.screen->stopBlinkingPixel(appleTile);
+
+    // wenn snake so lang ist wie Felder dann hat gewonnen
+    if (snakeLength == 64)
+    {
+      io.soundEffectPlayer->successSound();
+      changeGameState(NOT_PLAYING);
+      return;
+    }
+    
     spawnNewAppleOnRandomTile();
   }
 }
@@ -89,7 +98,7 @@ void Snake::changeGameState(SNAKE_GAME_STATE newState)
   case PLAYING: 
     moveTask = addChild({movingInterval, moveWrapper, this});
     break;
-  case DEAD:
+  case NOT_PLAYING:
     if (moveTask)
     {
       deleteChild(moveTask->id);

@@ -28,6 +28,9 @@
 #define BUZZER_WARNING_FREQUENCY    100
 #define BUZZER_WARNING_DURATION     400
 
+#define BUZZER_SUCCESS_FREQUENCY    500
+#define BUZZER_SUCCESS_DURATION     200
+
 #define MENU_ROWS                   3
 #define MENU_MIN_COL_MUSIC          -2
 #define MENU_MAX_COL_MUSIC          allSongsCount

@@ -16,10 +16,10 @@ Task* TaskInterface::addRootTask(NewTaskParameters params)
   return interfaces.addRootTask(params);
 }
 
-void TaskInterface::changeProgram(PROGRAM newProgram, int difficulty = 1)
+void TaskInterface::changeProgram(PROGRAM newProgram, int difficulty)
 {
   interfaces.changeProgram(newProgram, difficulty);
-}
+} 
 
 void TaskInterface::deleteSelf()
 {

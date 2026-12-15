@@ -3,6 +3,7 @@
 #include <Arduino.h>
 
 class TaskInterface; // nur ankündigen ... nicht includen sonst circualr
+class Task;
 class Screen;
 class Buzzer;
 class Joystick;
@@ -38,8 +39,24 @@ struct NewTaskParameters {
     {}
 };
 
+struct Interfaces {
+  Task* (*addTask)(
+    byte parentId, 
+    NewTaskParameters params
+  );
+  Task* (*addRootTask)(
+    NewTaskParameters params
+  );
+  bool (*deleteTask)(
+    byte id
+  );
+  void (*changeProgram)(
+    PROGRAM newProgram, int difficulty
+  );
+};
+
 enum SNAKE_GAME_STATE {
-    DEAD,
+    NOT_PLAYING,
     PLAYING
 };
 

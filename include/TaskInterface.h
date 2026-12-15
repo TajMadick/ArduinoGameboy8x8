@@ -4,24 +4,6 @@
 #include "Debug.h"
 #include "Types.h"
 
-class Task;
-
-struct Interfaces {
-  Task* (*addTask)(
-    byte parentId, 
-    NewTaskParameters params
-  );
-  Task* (*addRootTask)(
-    NewTaskParameters params
-  );
-  bool (*deleteTask)(
-    byte id
-  );
-  void (*changeProgram)(
-    PROGRAM newProgram, int difficulty
-  );
-};
-
 class TaskInterface 
 {
 private:
