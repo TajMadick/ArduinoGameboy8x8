@@ -146,6 +146,7 @@ void Menu::listenToButton(TaskInterface& ctx)
 
   if (io.joystick->isPressed()) 
   {
+    // io.soundEffectPlayer->successSound();
     io.joystick->setJoystickButton();
 
     if (currentSettingsRow == 0) io.musicPlayer->LoadRecord(currentMusic);

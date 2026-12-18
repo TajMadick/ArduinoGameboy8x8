@@ -1,7 +1,7 @@
 #include "TaskGroup.h"
 
 TaskGroup::TaskGroup(Interfaces taskInterfaces, TG_TPYE type): 
-  taskInterfaces(taskInterfaces), type(type)
+  type(type), taskInterfaces(taskInterfaces)
 {}
 
 void TaskGroup::killTaskGroup()
