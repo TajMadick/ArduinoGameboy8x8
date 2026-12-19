@@ -75,7 +75,16 @@ bool Menu::isSomethingOnTile(Coords tile)
     return getPixel(displayMatrix, tile);
    
   case 2:
-    return false;
+    displayMatrixForRow = 2;
+    displayMatrixForCol = currentGame;
+    if (currentGame == 0 && lastAnimationUpdate + MENU_SNAKE_ANIMATION_DELAY <= millis())
+    {
+      memcpy_P(displayMatrix, &snakeMenuAnimation[currentFrame], 8);
+      lastAnimationUpdate = millis();
+      currentFrame = (currentFrame + 1) % (sizeof(snakeMenuAnimation)/8);
+    }
+
+    return getPixel(displayMatrix, tile);
     
   default:
     break;
@@ -114,6 +123,7 @@ void Menu::listenToJoystick()
   if (newDir == NONE) return;
   if (!io.joystick->joystickAllowed(MENU_JOYSTICK_DELAY)) return;
 
+  /*
   // debug propse
   if (newDir == RIGHT && currentSettingsRow == 1) 
   {
@@ -121,6 +131,7 @@ void Menu::listenToJoystick()
     io.joystick->setJoystick();
     return;
   }
+  */
 
   if (newDir == UP && currentSettingsRow > 0) currentSettingsRow--;
   else if (newDir == DOWN && currentSettingsRow + 1 < MENU_ROWS) currentSettingsRow++;

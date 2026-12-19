@@ -28,6 +28,8 @@ class Menu : public TaskGroup
     byte displayMatrix[8];
     byte displayMatrixForRow = -1;
     byte displayMatrixForCol = -2;
+    unsigned int lastAnimationUpdate = 0;
+    byte currentFrame = 0;
 
     void renderScreen();
     static int renderScreenWrapper(TaskInterface& ctx, void* object);
