@@ -13,6 +13,7 @@ Task* TaskInterface::addChild(NewTaskParameters params)
 
 Task* TaskInterface::addRootTask(NewTaskParameters params)
 {
+  DEBUG_PRINTLN("SOLLTE NUR EINMAL AUFRUFEN");
   return interfaces.addRootTask(params);
 }
 

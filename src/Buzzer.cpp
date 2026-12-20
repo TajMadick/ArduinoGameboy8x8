@@ -7,7 +7,7 @@ Buzzer::Buzzer()
 int Buzzer::BuzzerNoToneWrapper(TaskInterface& ctx, void* object)
 {
   static_cast<Buzzer*>(object)->BuzzerNoTone();
-  return 0;
+  return -1;
 }
 
 void Buzzer::BuzzerNoTone()

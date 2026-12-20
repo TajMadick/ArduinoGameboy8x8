@@ -75,8 +75,13 @@ bool Menu::isSomethingOnTile(Coords tile)
     return getPixel(displayMatrix, tile);
    
   case 2:
-    displayMatrixForRow = 2;
-    displayMatrixForCol = currentGame;
+    if (displayMatrixForRow != currentSettingsRow || displayMatrixForCol != currentGame)
+    {
+      displayMatrixForRow = 2;
+      displayMatrixForCol = currentGame;
+      currentFrame = 0;
+      lastAnimationUpdate = 0;
+    }
     if (currentGame == 0 && lastAnimationUpdate + MENU_SNAKE_ANIMATION_DELAY <= millis())
     {
       memcpy_P(displayMatrix, &snakeMenuAnimation[currentFrame], 8);
@@ -161,7 +166,7 @@ void Menu::listenToButton(TaskInterface& ctx)
     io.joystick->setJoystickButton();
 
     if (currentSettingsRow == 0) io.musicPlayer->LoadRecord(currentMusic);
-    if (currentSettingsRow == 2) 
+    else if (currentSettingsRow == 2) 
     {
       switch (currentGame)
       {

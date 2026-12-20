@@ -77,13 +77,15 @@ void MusicPlayer::StopSong()
 int MusicPlayer::NextNoteInSongWrapper(TaskInterface& ctx, void* object)
 {
   MusicPlayer* self = static_cast<MusicPlayer*>(object);
-
   // wenn music nicht activ ist
   if (self->state == EMPTY || !self->playing) return 0;
+  DEBUG_PRINTLN("vor 22DD");
 
   int pause = self->NextNoteInSong();
+
+  DEBUG_PRINTLN("nach 22DD");
   // RootTask damit Ton auch stoppt wenn MusicPlayer beendet wird
-  ctx.addRootTask({(int)(pause*0.9), Buzzer::BuzzerNoToneWrapper, self->io.buzzer, true});
+  // ctx.addRootTask({(int)(pause*0.9), Buzzer::BuzzerNoToneWrapper, self->io.buzzer, true});
   return pause;
 }
 
@@ -95,6 +97,7 @@ int MusicPlayer::ResumeSongWrapper(TaskInterface& ctx, void* object)
 
 void MusicPlayer::ResumeSong(TaskInterface& ctx, void* object)
 {
+  DEBUG_PRINTLN("unschuldig");
   playing = true;
   NextNoteInSongWrapper(ctx, object);
   /*
@@ -130,6 +133,8 @@ int MusicPlayer::NextNoteInSong()
   currentNote.frequency = frequency;
   currentNote.durationMs = noteDuration;
 
+  DEBUG_PRINTLN("Vor 22DD in song");
+
   if (pgm_read_word_near(song.melody+currentSongTask.currentNote) == 0) {
     io.buzzer->BuzzerNoTone();
   }
@@ -138,6 +143,8 @@ int MusicPlayer::NextNoteInSong()
     io.buzzer->BuzzerPlayTone(taskInterfaces.addRootTask, 
       pgm_read_word_near(song.melody+currentSongTask.currentNote), noteDuration * 0.9, Music);
   }
+
+  DEBUG_PRINTLN("Nach 22DD in song");
 
   // ich bin so dumm hab das += 2 vergessen jetzt hab ich bugs gesucht wo keine waren so lange
   currentSongTask.currentNote += 2;

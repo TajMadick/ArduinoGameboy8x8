@@ -34,6 +34,8 @@ void printTasks()
     DEBUG_PRINT(tasks[i].oneTime);
     DEBUG_PRINT(" ");
     DEBUG_PRINT(tasks[i].interval);
+    DEBUG_PRINT(" ");
+    DEBUG_PRINT(reinterpret_cast<uintptr_t>(tasks[i].callback), HEX);
     DEBUG_PRINTLN("");
   }
   DEBUG_PRINTLN("------------------");
@@ -55,6 +57,7 @@ byte uniqueId()
     }
     if (unique) return i;
   }
+  DEBUG_PRINTLN("Keine Unique Id gefunden");
   return -1;
 }
 
@@ -67,12 +70,16 @@ Task* addTask(NewTaskParameters params)
     {
       tasks[i].initializeTask(uniqueId(), params);
       newTask = &tasks[i];
-      break;
+      DEBUG_PRINT("added Task ");
+      DEBUG_PRINT(newTask->id);
+      DEBUG_PRINT(" . ");
+      DEBUG_PRINTLN(reinterpret_cast<uintptr_t>(newTask->callback), HEX);
+      return newTask;
     }
   }
-  // printTasks();
 
-  return newTask;
+  DEBUG_PRINTLN("Kein Platz mehr für einen neuen Task");
+  return nullptr;
 }
 
 Task* addTaskToParent(byte parentId, NewTaskParameters params)
@@ -83,9 +90,11 @@ Task* addTaskToParent(byte parentId, NewTaskParameters params)
     if (tasks[i].id == parentId)
     {
       tasks[i].addChild(newTask);
+      return newTask;
     }
   }
-  return newTask;
+  DEBUG_PRINTLN("Kein Platz mehr in ParentTaskRef");
+  return nullptr;
 }
 
 bool deleteTask(byte id)
@@ -99,6 +108,7 @@ bool deleteTask(byte id)
     }
   }
 
+  DEBUG_PRINTLN("Task wurde nicht gefunden");
   return false;
 }
 
@@ -198,17 +208,40 @@ void loop() {
   {
     if (tasks[i].activeTask && millis() >= tasks[i].nextTaskTime)
     {
+      if (i == 0)
+      {
+        DEBUG_PRINT(tasks[i].interval);
+        DEBUG_PRINT(" . ");
+        DEBUG_PRINT(tasks[i].nextTaskTime);
+        DEBUG_PRINT(" . ");
+        DEBUG_PRINTLN(millis());
+      }
       TaskInterface ctx(tasks[i].id, interfaces);
-
       int newInterval = tasks[i].callback(ctx, tasks[i].object); 
+      if (newInterval > 0)
+      {
+        DEBUG_PRINT("New Interval: ");
+        DEBUG_PRINTLN(newInterval);
+        printTasks();
+      }
+      /*
+      if (newInterval == -2)
+      {
+        DEBUG_PRINTLN("VOR 22DD");
+      }
+      */
 
-      if (newInterval != -1)
+      // bei Interval negativ gleiche hernehmen (es können 
+      // unterschiedliche negative Zahlen sein für Debug Purposes)
+      if (newInterval > -1)
       {
         tasks[i].interval = newInterval;
       }
       if (tasks[i].oneTime) tasks[i].activeTask = false;
 
-      tasks[i].nextTaskTime = tasks[i].nextTaskTime + tasks[i].interval;
+      // 2 Varianten
+      // tasks[i].nextTaskTime = tasks[i].nextTaskTime + tasks[i].interval;
+      tasks[i].nextTaskTime = millis() + tasks[i].interval;
     }
   }
 }
