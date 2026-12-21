@@ -13,7 +13,7 @@ DIRECTION Joystick::getDir() {
   short xTiltDiffToStart = abs(xTilt - 512);
   short yTiltDiffToStart = abs(yTilt - 512);
 
-  if (abs(xTiltDiffToStart - yTiltDiffToStart) < 50) {
+  if (abs(xTiltDiffToStart - yTiltDiffToStart) < JOYSTICK_DIFF) {
     return NONE;
   }
 

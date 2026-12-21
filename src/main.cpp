@@ -206,30 +206,18 @@ void setup() {
 void loop() {
   for (int i = 0; i < MAX_TASKS; i++)
   {
-    if (tasks[i].activeTask && millis() >= tasks[i].nextTaskTime)
+    // bei hot Tasks (interval 0) muss millis nicht größer als nextTaskTime sein
+    if (tasks[i].activeTask && 
+      (tasks[i].interval == 0 || millis() >= tasks[i].nextTaskTime))
     {
-      if (i == 0)
-      {
-        DEBUG_PRINT(tasks[i].interval);
-        DEBUG_PRINT(" . ");
-        DEBUG_PRINT(tasks[i].nextTaskTime);
-        DEBUG_PRINT(" . ");
-        DEBUG_PRINTLN(millis());
-      }
       TaskInterface ctx(tasks[i].id, interfaces);
       int newInterval = tasks[i].callback(ctx, tasks[i].object); 
-      if (newInterval > 0)
+
+      // wenn Task von "hot" auf interval wechselt die nextTaskTime wieder aktualisieren
+      if (newInterval > 0 && tasks[i].interval == 0)
       {
-        DEBUG_PRINT("New Interval: ");
-        DEBUG_PRINTLN(newInterval);
-        printTasks();
+        tasks[i].nextTaskTime = millis();
       }
-      /*
-      if (newInterval == -2)
-      {
-        DEBUG_PRINTLN("VOR 22DD");
-      }
-      */
 
       // bei Interval negativ gleiche hernehmen (es können 
       // unterschiedliche negative Zahlen sein für Debug Purposes)
@@ -239,9 +227,8 @@ void loop() {
       }
       if (tasks[i].oneTime) tasks[i].activeTask = false;
 
-      // 2 Varianten
-      // tasks[i].nextTaskTime = tasks[i].nextTaskTime + tasks[i].interval;
-      tasks[i].nextTaskTime = millis() + tasks[i].interval;
+      // ist sowiso nur bei NICHT "hot" tasks relevant
+      tasks[i].nextTaskTime = tasks[i].nextTaskTime + tasks[i].interval;
     }
   }
 }

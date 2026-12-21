@@ -119,8 +119,11 @@ int Snake::listenToButtonWrapper(TaskInterface& ctx, void* object)
 
 void Snake::listenToButton(TaskInterface& ctx)
 {
+  if (!io.joystick->joystickButtonAllowed(JOYSTICK_BUTTON_DELAY)) return;
+
   if (io.joystick->isPressed()) 
   {
+    io.joystick->setJoystickButton();
     ctx.changeProgram(MENU);
   }
 }

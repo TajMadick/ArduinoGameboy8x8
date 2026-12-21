@@ -9,6 +9,8 @@
 #define JOYSTICK_X_PIN              0
 #define JOYSTICK_Y_PIN              1
 #define JOYSTICK_CLICK_PIN          2
+#define JOYSTICK_DIFF               100
+#define JOYSTICK_BUTTON_DELAY       300
 
 #define DIN_PIN                     13
 #define CLK_PIN                     8
@@ -37,5 +39,4 @@
 #define MENU_GAMES                  1
 #define MENU_DIFFICULTIES           3
 #define MENU_JOYSTICK_DELAY         300
-#define MENU_JOYSTICK_BUTTON_DELAY  300
 #define MENU_SNAKE_ANIMATION_DELAY  400
