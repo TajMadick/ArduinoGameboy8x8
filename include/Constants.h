@@ -26,6 +26,7 @@
 #define SNAKE_MOVING_INTERVAL_EASY  600
 #define SNAKE_MOVING_INTERVAL_MID   400
 #define SNAKE_MOVING_INTERVAL_HARD  250
+#define SNAKE_MOVING_INTERVAL_MAX   150
 
 #define BUZZER_WARNING_FREQUENCY    100
 #define BUZZER_WARNING_DURATION     400
@@ -37,6 +38,6 @@
 #define MENU_MIN_COL_MUSIC          -2
 #define MENU_MAX_COL_MUSIC          allSongsCount
 #define MENU_GAMES                  1
-#define MENU_DIFFICULTIES           3
+#define MENU_DIFFICULTIES           4
 #define MENU_JOYSTICK_DELAY         300
 #define MENU_SNAKE_ANIMATION_DELAY  400

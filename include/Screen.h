@@ -19,7 +19,7 @@ class Screen
     bool togglePixelBitMatrix(byte matrix[8], Coords tile);
 
   public:
-    Screen();
+    void init();
     void blinkPixel();
     void drawScreen(bool (*isSomethingOnTileWrapper)(Coords, void*), void* object);
     void startBlinkingPixel(Coords tile);

@@ -20,7 +20,7 @@ bool Screen::togglePixelBitMatrix(byte matrix[8], Coords tile)
   return getPixelBitMatrix(matrix, tile);
 }
 
-Screen::Screen() 
+void Screen::init()
 {
   lc.shutdown(0, false);
   /* Set the brightness to a medium values */

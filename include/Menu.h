@@ -18,7 +18,7 @@ class Menu : public TaskGroup
 
     // -2: Mute | -1: Play | 0: Shuffle | 1: 1. Lied...
     int currentMusic = -1;
-    // 0: Level 1 | 1: Level 2 | 2: Level 3
+    // 0: Level 1 | 1: Level 2 | 2: Level 3 | 3: Level 4
     int currentDifficulty = 1;
     // 0: Snake
     int currentGame = 0;
@@ -28,7 +28,7 @@ class Menu : public TaskGroup
     byte displayMatrix[8];
     byte displayMatrixForRow = -1;
     byte displayMatrixForCol = -2;
-    unsigned int lastAnimationUpdate = 0;
+    unsigned long lastAnimationUpdate = 0;
     byte currentFrame = 0;
 
     void renderScreen();

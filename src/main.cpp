@@ -189,6 +189,7 @@ void changeProgram(PROGRAM newProgram, int difficulty = 1)
 
 void setup() {
   DEBUG_BEGIN(9600);
+  screen.init();
 
   printTasks();
 

@@ -129,7 +129,7 @@ void Menu::listenToJoystick()
   if (!io.joystick->joystickAllowed(MENU_JOYSTICK_DELAY)) return;
 
   /*
-  // debug propse
+  // debug puropse
   if (newDir == RIGHT && currentSettingsRow == 1) 
   {
     currentDifficulty++;
