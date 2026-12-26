@@ -3,7 +3,7 @@
 #include <Arduino.h>
 
 // Hier zentral für das GESAMTE Projekt an- (1) oder ausschalten (0):
-#define DEBUG 1
+#define DEBUG 0
 
 #if DEBUG == 1
   #define DEBUG_BEGIN(x)      Serial.begin(x)

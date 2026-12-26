@@ -10,9 +10,11 @@ int Buzzer::BuzzerNoToneWrapper(TaskInterface& ctx, void* object)
   return -1;
 }
 
-void Buzzer::BuzzerNoTone()
+// optionales Prio Feld damit man der der den Ton gespielt hat ihn auch wieder stoppen kann
+// und man ihn nicht kompliziert überspielen muss
+void Buzzer::BuzzerNoTone(BuzzerPriority prio = None)
 {
-  if (millis() >= toneTill)
+  if (prio >= tonePrio || millis() >= toneTill)
   {
     noTone(BUZZER_PIN);
     pinMode(BUZZER_PIN, INPUT);

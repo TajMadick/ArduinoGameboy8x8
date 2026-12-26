@@ -15,7 +15,7 @@ class Buzzer
   public:
     Buzzer();
     static int BuzzerNoToneWrapper(TaskInterface& ctx, void* object);
-    void BuzzerNoTone();
+    void BuzzerNoTone(BuzzerPriority prio = None);
     // braucht eine Funktion um Tasks ohne Parent hinzuzufügen
     void BuzzerPlayTone(Task* (*addRootTask)(NewTaskParameters params), 
       unsigned int frequency, unsigned long duration, BuzzerPriority prio);

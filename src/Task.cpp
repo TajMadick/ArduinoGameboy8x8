@@ -33,7 +33,9 @@ void Task::addChild(Task* child)
 
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
   {
-    if (children[i] == nullptr) 
+    // WICHTIG auch checken ob Task überhaubt noch active
+    // wenn Task deleted wird oder oneTimeTask kann sonst overflow
+    if (children[i] == nullptr || !children[i]->activeTask) 
     {
       children[i] = child;
     }

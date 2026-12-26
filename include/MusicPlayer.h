@@ -23,9 +23,13 @@ class MusicPlayer : public TaskGroup
     struct PlayableNote {
       int frequency;
       int durationMs;
+      unsigned long startedAt;
+      int durationLeft;
     };
 
     int seedForShuffle;
+
+    Task* nextNoteInSong;
 
     SongTask currentSongTask;
     int currentSongIndex;
@@ -34,6 +38,7 @@ class MusicPlayer : public TaskGroup
 
     int NextNoteInSong();
     void ResumeSong(TaskInterface& ctx, void* object);
+    int GetShuffledSong(int seed, int index, int totalSongs);
 
   public:
     int songCount = allSongsCount;
@@ -46,7 +51,8 @@ class MusicPlayer : public TaskGroup
     static int ResumeSongWrapper(TaskInterface& ctx, void* object);
 
     void LoadRecord(int songIndex);
+    void UnloadRecord();
     void StopSong();
 
-    int GetShuffledSong(int seed, int index, int totalSongs);
+    int GetCurrentSongIndex(); 
 };

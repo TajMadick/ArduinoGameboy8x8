@@ -13,7 +13,9 @@ Task* TaskGroup::addChild(NewTaskParameters params)
 {
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
   {
-    if (children[i] == nullptr) 
+    // WICHTIG auch checken ob Task überhaubt noch active
+    // wenn Task deleted wird oder oneTimeTask kann sonst overflow
+    if (children[i] == nullptr || !children[i]->activeTask) 
     {
       Task* child = taskInterfaces.addRootTask(params);
       children[i] = child;
@@ -21,6 +23,8 @@ Task* TaskGroup::addChild(NewTaskParameters params)
       // --- Debug ---
       DEBUG_PRINT("added Child ");
       DEBUG_PRINT(child->id);
+      DEBUG_PRINT(" with callback ");
+      DEBUG_PRINT(reinterpret_cast<uintptr_t>(child->callback), HEX);
       DEBUG_PRINT(" to TaskGroup ");
       printTaskGroupType();
       DEBUG_PRINTLN();
@@ -29,6 +33,20 @@ Task* TaskGroup::addChild(NewTaskParameters params)
       return child;
     }
   }
+
+  DEBUG_PRINT("TaskGroup ");
+  printTaskGroupType();
+  DEBUG_PRINTLN(" is full");
+  DEBUG_PRINTLN("-----------");
+  for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
+  {
+    DEBUG_PRINT(reinterpret_cast<uintptr_t>(children[i]), HEX);
+    DEBUG_PRINT(" ");
+    DEBUG_PRINT(children[i]->id);
+    DEBUG_PRINT(" ");
+    DEBUG_PRINTLN(reinterpret_cast<uintptr_t>(children[i]->callback), HEX);
+  }
+  DEBUG_PRINTLN("-----------");
   return nullptr;
 }
 
@@ -53,6 +71,7 @@ void TaskGroup::printTaskGroupType()
   }
 }
 
+// nimmt keiner her kann man eig löschen tbh
 void TaskGroup::deleteChild(byte id)
 {
   if (!taskInterfaces.deleteTask(id))
@@ -69,7 +88,9 @@ void TaskGroup::deleteChild(byte id)
     }
   }
 
-  DEBUG_PRINTLN("Task wurde nicht aus TaskGroup Taskliste gelöscht.");
+  DEBUG_PRINT("Task wurde nicht aus TaskGroup ");
+  printTaskGroupType();
+  DEBUG_PRINTLN(" gelöscht");
 }
 
 void TaskGroup::clearChildren()

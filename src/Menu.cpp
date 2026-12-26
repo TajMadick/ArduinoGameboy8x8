@@ -6,6 +6,7 @@ Menu::Menu(Interfaces taskInterfaces, IO io):
   addChild({0, renderScreenWrapper, this});
   addChild({0, listenToJoystickWrapper, this});
   addChild({0, listenToButtonWrapper, this});
+  currentMusic = io.musicPlayer->GetCurrentSongIndex();
 }
 
 Menu::~Menu()

@@ -3,7 +3,7 @@
 MusicPlayer::MusicPlayer(Interfaces taskInterfaces, IO io): 
   TaskGroup(taskInterfaces, TG_TPYE::MUSICPLAYER), io(io) 
 {
-  addChild({0, NextNoteInSongWrapper, this});
+  nextNoteInSong = addChild({0, NextNoteInSongWrapper, this});
 }
 
 // das is so giggity shit hab ich mir von KI helfen lassen Prinzip nennt sicher aber
@@ -37,7 +37,7 @@ void MusicPlayer::LoadRecord(int songIndex)
 {
   if (songIndex == -2) 
   {
-    state = EMPTY;
+    UnloadRecord();
   }
   else if (songIndex == -1) 
   {
@@ -69,9 +69,35 @@ void MusicPlayer::LoadRecord(int songIndex)
   }
 }
 
+void MusicPlayer::UnloadRecord()
+{
+  state = EMPTY;
+  io.buzzer->BuzzerNoTone(Music);
+}
+
+
+int MusicPlayer::GetCurrentSongIndex()
+{
+  if (state == EMPTY) return -1;
+
+  if (state == SHUFFLE) 
+  {
+    return GetShuffledSong(seedForShuffle, currentSongIndex, songCount); 
+  }
+
+  return currentSongIndex;
+}
+
 void MusicPlayer::StopSong()
 {
+  if (state == EMPTY) return;
+
   playing = false;
+  // restdauer berechnen
+  currentNote.durationLeft = currentNote.durationMs - (millis() - currentNote.startedAt);
+  DEBUG_PRINT("DURATION LEFT: ");
+  DEBUG_PRINTLN(currentNote.durationLeft);
+  io.buzzer->BuzzerNoTone(Music);
 }
 
 int MusicPlayer::NextNoteInSongWrapper(TaskInterface& ctx, void* object)
@@ -93,18 +119,23 @@ int MusicPlayer::ResumeSongWrapper(TaskInterface& ctx, void* object)
 
 void MusicPlayer::ResumeSong(TaskInterface& ctx, void* object)
 {
+  if (state == EMPTY) return;
+
   playing = true;
-  NextNoteInSongWrapper(ctx, object);
-  /*
-  if (currentNote.frequency == 0) {
-    io.buzzer->BuzzerNoTone();
-  }
-  else { 
-    // man braucht keinen BuzzerNoTone, da das der PlaySongContinueWrapper
-    // schon geregelt hat man spielt den Ton nur an
-    io.buzzer->BuzzerPlayTone(ctx, currentNote.frequency, currentNote.durationMs, Music);
-  }
-  */
+  // Pause nach dem Ton ausrechnen (10% Pause)
+  int pause = currentNote.durationMs * 0.1;
+
+  // Die restliche Dauer des Tons wird gespielt
+  io.buzzer->BuzzerPlayTone(taskInterfaces.addRootTask, currentNote.frequency, 
+    currentNote.durationLeft - pause, Music);
+
+  // nextNoteInSong Tasks soll erst nach diesem Ton weitermachen
+  nextNoteInSong->interval = currentNote.durationLeft;
+  nextNoteInSong->nextTaskTime = millis() + currentNote.durationLeft;
+  DEBUG_PRINT("Interval Stuff: ");
+  DEBUG_PRINT(nextNoteInSong->interval);
+  DEBUG_PRINT(" ");
+  DEBUG_PRINTLN(nextNoteInSong->nextTaskTime);
 }
 
 int MusicPlayer::NextNoteInSong()
@@ -127,6 +158,7 @@ int MusicPlayer::NextNoteInSong()
   int frequency = pgm_read_word_near(song.melody+currentSongTask.currentNote);
   currentNote.frequency = frequency;
   currentNote.durationMs = noteDuration;
+  currentNote.startedAt = millis();
 
   if (pgm_read_word_near(song.melody+currentSongTask.currentNote) == 0) {
     io.buzzer->BuzzerNoTone();
