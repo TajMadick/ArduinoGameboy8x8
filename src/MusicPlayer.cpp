@@ -82,10 +82,10 @@ int MusicPlayer::GetCurrentSongIndex()
 
   if (state == SHUFFLE) 
   {
-    return GetShuffledSong(seedForShuffle, currentSongIndex, songCount); 
+    return GetShuffledSong(seedForShuffle, currentSongIndex, songCount)+1; 
   }
 
-  return currentSongIndex;
+  return currentSongIndex+1;
 }
 
 void MusicPlayer::StopSong()
@@ -122,12 +122,17 @@ void MusicPlayer::ResumeSong(TaskInterface& ctx, void* object)
   if (state == EMPTY) return;
 
   playing = true;
-  // Pause nach dem Ton ausrechnen (10% Pause)
-  int pause = currentNote.durationMs * 0.1;
 
-  // Die restliche Dauer des Tons wird gespielt
-  io.buzzer->BuzzerPlayTone(taskInterfaces.addRootTask, currentNote.frequency, 
-    currentNote.durationLeft - pause, Music);
+  // Note nur neu anspielen wenn länger als 50ms
+  if (currentNote.durationLeft > 50)
+  {
+    // Pause nach dem Ton ausrechnen (10% Pause)
+    int pause = currentNote.durationMs * 0.1;
+
+    // Die restliche Dauer des Tons wird gespielt
+    io.buzzer->BuzzerPlayTone(taskInterfaces.addRootTask, currentNote.frequency, 
+      currentNote.durationLeft - pause, Music);
+  }
 
   // nextNoteInSong Tasks soll erst nach diesem Ton weitermachen
   nextNoteInSong->interval = currentNote.durationLeft;
