@@ -21,7 +21,7 @@ Snake::Snake(Interfaces taskInterfaces, IO io, int difficulty):
     movingInterval = SNAKE_MOVING_INTERVAL_MAX;
     break;
   default:
-    DEBUG_PRINTLN("Falsche Schwierigkeit an Snake gegeben");
+    ERROR_PRINTLN("Falsche Schwierigkeit Snake");
     movingInterval = SNAKE_MOVING_INTERVAL_MID;
     break;
   }

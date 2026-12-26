@@ -40,6 +40,20 @@ void Task::addChild(Task* child)
       children[i] = child;
     }
   }
+  
+  DEBUG_PRINT("Task ");  
+  DEBUG_PRINT(id);  
+  DEBUG_PRINTLN(" is full");
+  DEBUG_PRINTLN("-----------");
+  for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
+  {
+    DEBUG_PRINT(reinterpret_cast<uintptr_t>(children[i]), HEX);
+    DEBUG_PRINT(" ");
+    DEBUG_PRINT(children[i]->id);
+    DEBUG_PRINT(" ");
+    DEBUG_PRINTLN(reinterpret_cast<uintptr_t>(children[i]->callback), HEX);
+  }
+  DEBUG_PRINTLN("-----------");
 }
 
 void Task::clearChildren()

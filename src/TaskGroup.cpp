@@ -34,19 +34,19 @@ Task* TaskGroup::addChild(NewTaskParameters params)
     }
   }
 
-  DEBUG_PRINT("TaskGroup ");
+  ERROR_PRINT("TaskGroup ");
   printTaskGroupType();
-  DEBUG_PRINTLN(" is full");
-  DEBUG_PRINTLN("-----------");
+  ERROR_PRINTLN(" is full");
+  ERROR_PRINTLN("-----------");
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
   {
-    DEBUG_PRINT(reinterpret_cast<uintptr_t>(children[i]), HEX);
-    DEBUG_PRINT(" ");
-    DEBUG_PRINT(children[i]->id);
-    DEBUG_PRINT(" ");
-    DEBUG_PRINTLN(reinterpret_cast<uintptr_t>(children[i]->callback), HEX);
+    ERROR_PRINT(reinterpret_cast<uintptr_t>(children[i]), HEX);
+    ERROR_PRINT(" ");
+    ERROR_PRINT(children[i]->id);
+    ERROR_PRINT(" ");
+    ERROR_PRINTLN(reinterpret_cast<uintptr_t>(children[i]->callback), HEX);
   }
-  DEBUG_PRINTLN("-----------");
+  ERROR_PRINTLN("-----------");
   return nullptr;
 }
 
@@ -76,7 +76,7 @@ void TaskGroup::deleteChild(byte id)
 {
   if (!taskInterfaces.deleteTask(id))
   {
-    DEBUG_PRINTLN("Task wurde nicht aus globaler Taskliste gelöscht.");
+    ERROR_PRINTLN("Task wurde nicht aus globaler Taskliste gelöscht.");
   }
 
   for (int i = 0; i < MAX_TASK_CHILDREN_TASKS; i++)
@@ -88,9 +88,9 @@ void TaskGroup::deleteChild(byte id)
     }
   }
 
-  DEBUG_PRINT("Task wurde nicht aus TaskGroup ");
+  ERROR_PRINT("Task wurde nicht aus TaskGroup ");
   printTaskGroupType();
-  DEBUG_PRINTLN(" gelöscht");
+  ERROR_PRINTLN(" gelöscht");
 }
 
 void TaskGroup::clearChildren()

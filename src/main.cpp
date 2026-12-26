@@ -57,7 +57,7 @@ byte uniqueId()
     }
     if (unique) return i;
   }
-  DEBUG_PRINTLN("Keine Unique Id gefunden");
+  ERROR_PRINTLN("Keine Unique Id gefunden");
   return -1;
 }
 
@@ -78,7 +78,7 @@ Task* addTask(NewTaskParameters params)
     }
   }
 
-  DEBUG_PRINTLN("Kein Platz mehr für einen neuen Task");
+  ERROR_PRINTLN("Kein Platz mehr für einen neuen Task");
   return nullptr;
 }
 
@@ -93,7 +93,7 @@ Task* addTaskToParent(byte parentId, NewTaskParameters params)
       return newTask;
     }
   }
-  DEBUG_PRINTLN("Kein Platz mehr in ParentTaskRef");
+  ERROR_PRINTLN("Kein Platz mehr in ParentTaskRef");
   return nullptr;
 }
 
@@ -108,7 +108,7 @@ bool deleteTask(byte id)
     }
   }
 
-  DEBUG_PRINTLN("Task wurde nicht gefunden");
+  ERROR_PRINTLN("Task wurde nicht gefunden");
   return false;
 }
 
