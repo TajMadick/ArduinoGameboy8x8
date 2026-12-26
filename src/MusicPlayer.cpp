@@ -32,6 +32,12 @@ int MusicPlayer::GetShuffledSong(int seed, int index, int totalSongs)
   }
 }
 
+void MusicPlayer::HandleSongTransition()
+{
+  io.buzzer->BuzzerNoTone(Music);
+  nextNoteInSong->nextTaskTime = millis() + MUSICPLAYER_DELAY_CHANGE;
+}
+
 // -2: Mute, -1: Play, 0: Shuffle, 1: 1. Lied...
 void MusicPlayer::LoadRecord(int songIndex)
 {
@@ -47,6 +53,7 @@ void MusicPlayer::LoadRecord(int songIndex)
       songs[0],
       0,
     };
+    HandleSongTransition();
   }
   else if (songIndex == 0) 
   {
@@ -57,6 +64,7 @@ void MusicPlayer::LoadRecord(int songIndex)
       songs[GetShuffledSong(seedForShuffle, currentSongIndex, songCount)],
       0
     };
+    HandleSongTransition();
   }
   else 
   {
@@ -66,6 +74,7 @@ void MusicPlayer::LoadRecord(int songIndex)
       songs[songIndex-1],
       0,
     };
+    HandleSongTransition();
   }
 }
 
@@ -123,8 +132,8 @@ void MusicPlayer::ResumeSong(TaskInterface& ctx, void* object)
 
   playing = true;
 
-  // Note nur neu anspielen wenn länger als 50ms
-  if (currentNote.durationLeft > 50)
+  // Note nur neu anspielen wenn länger als MUSICPLAYER_CUTOFF_RESUME
+  if (currentNote.durationLeft > MUSICPLAYER_CUTOFF_RESUME)
   {
     // Pause nach dem Ton ausrechnen (10% Pause)
     int pause = currentNote.durationMs * 0.1;

@@ -37,6 +37,7 @@ class MusicPlayer : public TaskGroup
     IO io;
 
     int NextNoteInSong();
+    void HandleSongTransition();
     void ResumeSong(TaskInterface& ctx, void* object);
     int GetShuffledSong(int seed, int index, int totalSongs);
 
