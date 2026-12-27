@@ -160,11 +160,17 @@ int Menu::listenToButtonWrapper(TaskInterface& ctx, void* object)
 void Menu::listenToButton(TaskInterface& ctx)
 {
   if (!io.joystick->joystickButtonAllowed(JOYSTICK_BUTTON_DELAY)) return;
+  //if (!io.button->buttonAllowed(JOYSTICK_BUTTON_DELAY)) return;
+
+  /*
+  if (io.button->isPressed()) 
+  {
+    io.button->setButton();
+  */
 
   if (io.joystick->isPressed()) 
   {
     io.joystick->setJoystickButton();
-
     if (currentSettingsRow == 0) io.musicPlayer->LoadRecord(currentMusic);
     else if (currentSettingsRow == 2) 
     {

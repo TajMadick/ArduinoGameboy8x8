@@ -4,7 +4,7 @@
 
 #define BUZZER_PIN                  11
 
-#define BUTTON_PIN                  x
+#define BUTTON_PIN                  7
 
 #define JOYSTICK_X_PIN              0
 #define JOYSTICK_Y_PIN              1

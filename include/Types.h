@@ -6,6 +6,7 @@ class TaskInterface; // nur ankündigen ... nicht includen sonst circualr
 class Task;
 class Screen;
 class Buzzer;
+class Button;
 class Joystick;
 class SoundEffectPlayer;
 class MusicPlayer;
@@ -81,6 +82,7 @@ struct IO {
     Screen* screen;
     Joystick* joystick;
     Buzzer* buzzer;
+    Button* button;
     SoundEffectPlayer* soundEffectPlayer;
     MusicPlayer* musicPlayer;
 };  

@@ -7,6 +7,7 @@
 
 // DO NOT DELETE
 #include "Screen.h"
+#include "Button.h"
 #include "Joystick.h"
 #include "MusicPlayer.h"
 #include "SoundEffectPlayer.h"

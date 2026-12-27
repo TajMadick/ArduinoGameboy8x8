@@ -6,6 +6,7 @@
 #include "Program.h"
 #include "Constants.h"
 #include "Buzzer.h"
+#include "Button.h"
 #include "Joystick.h"
 #include "Screen.h"
 #include "SoundEffectPlayer.h"
@@ -19,8 +20,9 @@ PROGRAM currentProgramType;
 Screen screen;
 Joystick joystick;
 Buzzer buzzer;
+Button button;
 // Pointer zu Musikplayer und Soundeffektplayer werden in setup reingemacht
-IO io = {&screen, &joystick, &buzzer, nullptr, nullptr};
+IO io = {&screen, &joystick, &buzzer, &button, nullptr, nullptr};
 
 void printTasks()
 {
