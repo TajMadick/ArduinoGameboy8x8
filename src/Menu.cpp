@@ -83,11 +83,18 @@ bool Menu::isSomethingOnTile(Coords tile)
       currentFrame = 0;
       lastAnimationUpdate = 0;
     }
+
     if (currentGame == 0 && lastAnimationUpdate + MENU_SNAKE_ANIMATION_DELAY <= millis())
     {
       memcpy_P(displayMatrix, &snakeMenuAnimation[currentFrame], 8);
       lastAnimationUpdate = millis();
       currentFrame = (currentFrame + 1) % (sizeof(snakeMenuAnimation)/8);
+    }
+    else if (currentGame == 1 && lastAnimationUpdate + MENU_PONG_ANIMATION_DELAY <= millis())
+    {
+      memcpy_P(displayMatrix, &pongMenuAnimation[currentFrame], 8);
+      lastAnimationUpdate = millis();
+      currentFrame = (currentFrame + 1) % (sizeof(pongMenuAnimation)/8);
     }
 
     return getPixel(displayMatrix, tile);
@@ -129,16 +136,6 @@ void Menu::listenToJoystick()
   if (newDir == NONE) return;
   if (!io.joystick->joystickAllowed(MENU_JOYSTICK_DELAY)) return;
 
-  /*
-  // debug puropse
-  if (newDir == RIGHT && currentSettingsRow == 1) 
-  {
-    currentDifficulty++;
-    io.joystick->setJoystick();
-    return;
-  }
-  */
-
   if (newDir == UP && currentSettingsRow > 0) currentSettingsRow--;
   else if (newDir == DOWN && currentSettingsRow + 1 < MENU_ROWS) currentSettingsRow++;
   else if (newDir == LEFT && currentSettingsRow == 0 && currentMusic > MENU_MIN_COL_MUSIC) currentMusic--;
@@ -179,7 +176,9 @@ void Menu::listenToButton(TaskInterface& ctx)
       case 0:
         ctx.changeProgram(SNAKE, currentDifficulty);
         break;
-      
+      case 1:
+        ctx.changeProgram(PONG, currentDifficulty);
+        break;
       default:
         break;
       }

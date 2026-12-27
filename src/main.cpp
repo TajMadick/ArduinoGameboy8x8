@@ -125,6 +125,13 @@ void loadSnake(int difficulty)
   currentProgramType = SNAKE;
 }
 
+void loadPong(int difficulty)
+{
+  DEBUG_PRINTLN("loadPong");
+  new (&currentProgram.pong) Pong(interfaces, io, difficulty);
+  currentProgramType = PONG;
+}
+
 void loadMenu()
 {
   DEBUG_PRINTLN("loadMenu");
@@ -162,6 +169,10 @@ void destructProgram()
     currentProgram.snake.~Snake();
     break;
 
+  case PONG:
+    currentProgram.pong.~Pong();
+    break;
+
   default:
     break;
   }
@@ -180,6 +191,9 @@ void changeProgram(PROGRAM newProgram, int difficulty = 1)
     break;
   case SNAKE:
     loadSnake(difficulty);
+    break;
+  case PONG:
+    loadPong(difficulty);
     break;
   default:
     break;

@@ -23,7 +23,7 @@ class Snake: public TaskGroup
     Coords appleTile = { 3, 6 };
     DIRECTION currentDir = RIGHT;
     DIRECTION nextDir = NONE;
-    SNAKE_GAME_STATE gameState = PLAYING;
+    GAME_STATE gameState = PLAYING;
     Task* moveTask = nullptr;
     int movingInterval;
 
@@ -47,7 +47,7 @@ class Snake: public TaskGroup
     void listenToButton(TaskInterface& ctx);
     static int listenToButtonWrapper(TaskInterface& ctx, void* object);
 
-    void changeGameState(SNAKE_GAME_STATE newState);
+    void changeGameState(GAME_STATE newState);
     bool isSnakePieceOnTile(Coords tile);
     bool isAppleOnTile(Coords tile);
     void spawnNewApple(Coords tile);

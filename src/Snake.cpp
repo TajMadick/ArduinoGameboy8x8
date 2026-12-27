@@ -92,7 +92,7 @@ void Snake::move()
   }
 }
 
-void Snake::changeGameState(SNAKE_GAME_STATE newState)
+void Snake::changeGameState(GAME_STATE newState)
 {
   if (gameState == newState) return;
 

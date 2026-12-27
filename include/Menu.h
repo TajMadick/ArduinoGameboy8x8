@@ -2,6 +2,8 @@
 
 #include <Arduino.h>
 #include "Debug.h"
+#include "Types.h"
+#include "Constants.h"
 #include "TaskGroup.h"
 #include "Sprites.h"
 
@@ -10,7 +12,6 @@
 #include "Button.h"
 #include "Joystick.h"
 #include "MusicPlayer.h"
-#include "SoundEffectPlayer.h"
 
 class Menu : public TaskGroup
 {
@@ -21,7 +22,7 @@ class Menu : public TaskGroup
     int currentMusic = -1;
     // 0: Level 1 | 1: Level 2 | 2: Level 3 | 3: Level 4
     int currentDifficulty = 1;
-    // 0: Snake
+    // 0: Snake, 1: Pong
     int currentGame = 0;
 
     int currentSettingsRow = 0;

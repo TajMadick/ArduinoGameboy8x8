@@ -10,6 +10,7 @@ enum class TG_TPYE {
   SOUNDEFFECTPLAYER,
   MENU,
   SNAKE,
+  PONG,
 };
 
 class TaskGroup

@@ -19,7 +19,7 @@ enum DIRECTION {
     NONE
 };
 
-enum SNAKE_GAME_STATE {
+enum GAME_STATE {
     NOT_PLAYING,
     PLAYING
 };
@@ -34,6 +34,7 @@ enum MUSIK_PLAYER_STATE {
 enum PROGRAM {
     MENU = 0,
     SNAKE = 1,
+    PONG = 2,
 };
 
 enum BuzzerPriority {
@@ -44,6 +45,11 @@ enum BuzzerPriority {
 struct Coords {
     int row;
     int col;
+
+    bool operator==(const Coords& other) const 
+    {
+        return (this->row == other.row) && (this->col == other.col);
+    }
 };
 
 struct NewTaskParameters {
